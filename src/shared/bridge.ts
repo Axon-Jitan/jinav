@@ -19,6 +19,7 @@ export interface Bootstrap {
 }
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 export interface TooltipContent {
+  labels?: import("./wheelLabels").WheelLabel[];
   text: string;
   side: "left" | "right" | "top" | "bottom";
 }

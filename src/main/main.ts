@@ -24,6 +24,8 @@ import { UsageTracker } from "./usageTracker";
 import { managedModel } from "./managedModel";
 import { appIconPath } from "./appIconPath";
 import { appRuntime } from "./appRuntime";
+import { MODIFIER_SHORTCUT, shortcutInput } from "../shared/shortcutInput";
+const KEYBOARD_READY_TIMEOUT_MS = 15000;
 app.setName("jinav");
 const provisioningEnvironment = { JINAV_API_KEY: process.env.JINAV_API_KEY };
 delete process.env.JINAV_API_KEY;
@@ -42,6 +44,12 @@ else
       platform.configureBrand?.(appIconPath());
       const store = new ConfigStore(app.getPath("userData"));
       await store.load();
+      if (
+        store.isNewProfile &&
+        !platform.modifierOnlyShortcuts &&
+        shortcutInput(store.config.shortcut) === MODIFIER_SHORTCUT
+      )
+        store.config.shortcut = "Ctrl+Alt+Space";
       const secrets = new SecretStore(app.getPath("userData"));
       await secrets.load();
       const usage = new UsageStore(app.getPath("userData"));
@@ -69,12 +77,28 @@ else
         pendingSettings = false;
         void launcher.show("settings");
       };
-      const shortcuts = new ShortcutRegistrar(globalShortcut, () =>
-        launcher.toggle(),
+      const shortcuts = new ShortcutRegistrar(
+        globalShortcut,
+        () => launcher.toggle(),
+        () => !!platform.modifierOnlyShortcuts && store.inputMonitoring,
+        {
+          enabled: () => store.config.activationStyle === "hold",
+          start: () => launcher.holdOpen(),
+          end: () => launcher.holdClose(),
+        },
       );
-      if (!shortcuts.replace(store.config.shortcut))
-        store.notice +=
-          " Global shortcut unavailable. Use the tray and select a different shortcut.";
+      const registerShortcut = () => {
+        if (!shortcuts.replace(store.config.shortcut))
+          store.notice +=
+            " Global shortcut unavailable. Modifier-only shortcuts need Windows keyboard monitoring. Use the tray or choose a shortcut with another key.";
+      };
+      const modifierStartup =
+        shortcutInput(store.config.shortcut) === MODIFIER_SHORTCUT;
+      if (!modifierStartup) registerShortcut();
+      let keyboardReady = () => {};
+      const keyboardStarted = new Promise<void>((resolve) => {
+        keyboardReady = resolve;
+      });
       launcher.resolveApps = wheelSource(store, catalogue, usage, platform);
       launcher.resolveRadius = () => store.config.menuRadius;
       launcher.resolvePreferences = () => store.config;
@@ -149,17 +173,40 @@ else
         new AgentDesktopDriver(executable, "jinav-diagnostics"),
         taskHistory,
       );
+      launcher.onEscape = () => {
+        if (host.active) stopTask();
+        else launcher.dismiss();
+      };
       const tracker = new UsageTracker(store, catalogue, usage);
       const unsubscribe = platform.subscribeEvents?.((event) => {
         if (event.kind === "ready") {
           shortcuts.trackRelease(true);
           store.inputMonitoring = true;
+          keyboardReady();
           return;
         }
         if (event.kind === "unavailable") {
+          shortcuts.release();
           shortcuts.trackRelease(false);
           store.inputMonitoring = false;
+          keyboardReady();
+          if (shortcutInput(shortcuts.current) === MODIFIER_SHORTCUT)
+            store.notice =
+              "Modifier-only shortcut is unavailable. Use the tray, restart jinav, or choose a shortcut with another key.";
           if (host.active) host.stop();
+          return;
+        }
+        if (event.kind === "escape") {
+          if (host.active) stopTask();
+          else launcher.escape();
+          return;
+        }
+        if (event.kind === "modifier-hold") {
+          shortcuts.modifierHold(event.active);
+          return;
+        }
+        if (event.kind === "modifier-shortcut") {
+          shortcuts.modifierShortcut(event.shortcut);
           return;
         }
         if (event.kind === "input") {
@@ -186,6 +233,19 @@ else
         () => app.quit(),
         platform.nativeIconPath?.(appRuntime().resources),
       );
+      if (modifierStartup) {
+        if (platform.modifierOnlyShortcuts) {
+          let keyboardTimeout: ReturnType<typeof setTimeout> | undefined;
+          await Promise.race([
+            keyboardStarted,
+            new Promise<void>((resolve) => {
+              keyboardTimeout = setTimeout(resolve, KEYBOARD_READY_TIMEOUT_MS);
+            }),
+          ]);
+          if (keyboardTimeout) clearTimeout(keyboardTimeout);
+        }
+        registerShortcut();
+      }
       app.on("activate", () => {
         void launcher.show("settings");
       });

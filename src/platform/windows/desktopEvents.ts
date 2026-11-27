@@ -1,8 +1,9 @@
 // Subscribes to Win32 foreground/window events plus non-injected user input.
-// Emits identities only; never records keys, pointer coordinates or window text.
+// Emits window identities and the fixed modifier chord; never emits typed keys or window text.
 import { spawn, type ChildProcess } from "node:child_process";
 import { z } from "zod";
 import type { DesktopEvent } from "../platformAdapter";
+import { modifierChordScript } from "./modifierChordScript";
 const schema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ready") }),
   z.object({
@@ -11,6 +12,12 @@ const schema = z.discriminatedUnion("kind", [
     windowId: z.string().regex(/^\d+$/).max(100),
   }),
   z.object({ kind: z.literal("release") }),
+  z.object({ kind: z.literal("escape") }),
+  z.object({ kind: z.literal("modifier-hold"), active: z.boolean() }),
+  z.object({
+    kind: z.literal("modifier-shortcut"),
+    shortcut: z.literal("Ctrl+Alt+Shift"),
+  }),
   z.object({
     kind: z.literal("window"),
     app: z.string().max(4096),
@@ -19,8 +26,9 @@ const schema = z.discriminatedUnion("kind", [
     activated: z.boolean(),
   }),
 ]);
-const script = `$ErrorActionPreference='Stop'; Add-Type -ReferencedAssemblies System.Windows.Forms @'
+export const desktopEventScript = `$ErrorActionPreference='Stop'; Add-Type -ReferencedAssemblies System.Windows.Forms @'
 using System; using System.Diagnostics; using System.Runtime.InteropServices; using System.Windows.Forms;
+${modifierChordScript}
 public class JinavEvents {
  delegate void EventProc(IntPtr hook,uint evt,IntPtr h,int obj,int child,uint thread,uint time);
  delegate IntPtr InputProc(int code,IntPtr wp,IntPtr lp);
@@ -40,10 +48,19 @@ public class JinavEvents {
  [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr h,int code,IntPtr wp,IntPtr lp);
  [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr h);
  [DllImport("kernel32.dll",CharSet=CharSet.Auto)] static extern IntPtr GetModuleHandle(string name);
+ static void HoldChanged(bool before){bool active=JinavModifierChord.Active;if(active!=before){Console.WriteLine("{\\"kind\\":\\"modifier-hold\\",\\"active\\":"+(active?"true":"false")+"}");}}
  static long lastInput=0;
  static void Input(IntPtr window) { long now=DateTime.UtcNow.Ticks; if(now-lastInput<500000)return; lastInput=now; Console.WriteLine("{\\"kind\\":\\"input\\",\\"at\\":"+DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+",\\"windowId\\":\\""+window.ToInt64()+"\\"}"); }
- static IntPtr OnMouse(int c,IntPtr w,IntPtr l) { if(c>=0 && (Marshal.ReadInt32(l,12)&1)==0)Input(GetAncestor(WindowFromPoint((Point)Marshal.PtrToStructure(l,typeof(Point))),2)); return CallNextHookEx(IntPtr.Zero,c,w,l); }
- static IntPtr OnKeyboard(int c,IntPtr w,IntPtr l) { if(c>=0 && (Marshal.ReadInt32(l,8)&16)==0){if(w.ToInt64()==0x101 || w.ToInt64()==0x105)Console.WriteLine("{\\"kind\\":\\"release\\"}");else Input(GetForegroundWindow());} return CallNextHookEx(IntPtr.Zero,c,w,l); }
+ static IntPtr OnMouse(int c,IntPtr w,IntPtr l) { if(c>=0){if(w.ToInt64()!=0x200){JinavModifierChord.Cancel();}if((Marshal.ReadInt32(l,12)&1)==0)Input(GetAncestor(WindowFromPoint((Point)Marshal.PtrToStructure(l,typeof(Point))),2));} return CallNextHookEx(IntPtr.Zero,c,w,l); }
+ static IntPtr OnKeyboard(int c,IntPtr w,IntPtr l) {
+  if(c>=0){long msg=w.ToInt64();bool up=msg==0x101 || msg==0x105;bool down=msg==0x100 || msg==0x104;
+   bool held=JinavModifierChord.Active;
+   if((up || down) && JinavModifierChord.Update(Marshal.ReadInt32(l),down))Console.WriteLine("{\\"kind\\":\\"modifier-shortcut\\",\\"shortcut\\":\\"Ctrl+Alt+Shift\\"}");
+   HoldChanged(held);
+   if(down && Marshal.ReadInt32(l)==0x1B)Console.WriteLine("{\\"kind\\":\\"escape\\"}");
+   if((Marshal.ReadInt32(l,8)&16)==0){if(up)Console.WriteLine("{\\"kind\\":\\"release\\"}");else if(down)Input(GetForegroundWindow());}
+  }return CallNextHookEx(IntPtr.Zero,c,w,l);
+ }
  static void OnEvent(IntPtr hook,uint evt,IntPtr h,int obj,int child,uint thread,uint time) {
   if(h==IntPtr.Zero || obj!=0 || !IsWindowVisible(h) || GetWindowTextLength(h)==0)return;
   uint pid;GetWindowThreadProcessId(h,out pid);
@@ -71,7 +88,7 @@ export class DesktopEvents {
         "-NoProfile",
         "-NonInteractive",
         "-EncodedCommand",
-        Buffer.from(script, "utf16le").toString("base64"),
+        Buffer.from(desktopEventScript, "utf16le").toString("base64"),
       ],
       { windowsHide: true, shell: false },
     );

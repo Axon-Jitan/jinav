@@ -4,7 +4,7 @@ The design reference is Figma file `LWGhVrGwED8SNHOjFJsgM0`: wheel `21:290`, Set
 
 ## Module boundaries
 
-The later Settings request supersedes the fixed visual defaults with persisted choices: toggle/open-only activation, 20/24/32-pixel icons, none/soft/solid wheel backgrounds, hover/focus or hidden names, automatic/above/below captions, and light/dark/system themes. Target sizes remain 44 pixels; task permissions and required sensitive-action confirmations are unchanged. Light, no background, 24-pixel icons and toggle activation remain defaults for existing profiles.
+The later Settings request supersedes the fixed visual defaults with persisted choices: toggle/open-only/hold activation, 20/24/32-pixel icons, none/soft/solid wheel backgrounds, hover/focus or hidden names, automatic/above/below captions, and light/dark/system themes. Target sizes remain 44 pixels; task permissions and required sensitive-action confirmations are unchanged. Light, no background, 24-pixel icons and toggle activation remain defaults for existing profiles.
 
 | Module | Contract |
 | --- | --- |
@@ -36,7 +36,7 @@ The launcher imports no model/task engine. Main composition attaches the optiona
 | `confirmExternal`, `confirmDeletion` | `true`, mandatory in this conservative preview |
 | `keepTaskHistory` | `false`; enables minimal local outcome metadata |
 
-Ordinary app entries retain stable `id`, display `name`, supported native `path`, and optional cached icon. Arrays reject duplicate IDs. Existing version-1 shortcuts are preserved; only new profiles default to Ctrl+Alt+Space. `settings.previous.json` is the previous valid commit; malformed primary files are renamed before recovery. The backup may be one ordinary change behind the malformed primary. Secrets remain in OS-encrypted `credential.bin`, with session-only fallback when protected storage is unavailable.
+Ordinary app entries retain stable `id`, display `name`, supported native `path`, and optional cached icon. Arrays reject duplicate IDs. Existing version-1 shortcuts are preserved; new Windows profiles default to Ctrl+Alt+Shift (release all three to activate), while other platforms use Ctrl+Alt+Space. `settings.previous.json` is the previous valid commit; malformed primary files are renamed before recovery. The backup may be one ordinary change behind the malformed primary. Secrets remain in OS-encrypted `credential.bin`, with session-only fallback when protected storage is unavailable.
 
 `app-usage.json` stores IDs, launch timestamps and activation recency, never titles or content. Frequency uses timestamps in the last 30 days; recent keeps the latest known launch even when older. Recent/Frequent fill from the saved manual list; running never does. Clearing ranking does not touch task outcomes or settings. `task-history.json` is opt-in terminal outcome metadata (up to 100 runs), not a transcript. Clear task history deletes it separately.
 
@@ -65,3 +65,17 @@ The picker shows real discovered apps with familiar application labels and genui
 Selections appear as removable chips, whole rows select, and the primary button describes saving the selection. Search matches multiple words in any order. Empty results offer browsing. Changes stay staged until saved; Escape or Cancel preserves the previous selection. Ask jinav's app permissions remain separate from launcher shortcuts. Saved launcher apps have no six-app cap; a compact six-app page is browsed with the centre page control, wheel scrolling or Page Up / Page Down. The picker keeps its footer visible while the app list scrolls. Windows 11 at 125% is the verified host; other scaling, screen readers and platforms still need manual acceptance.
 
 Real cloud-model editor/save execution and live interruption/Stop remain unverified; a temporary OpenAI credential has passed connection tests. Physical held-hotkey, pointer corners/edges, mixed-DPI hotplug, screen readers, login/relogin, toast delivery and external-launch accounting across a representative enterprise app set need manual acceptance. macOS, X11 and Wayland need separate native work. The unsigned Windows ZIP is a development artifact, not an IT deployment approval.
+
+
+## Modifier-only Windows shortcut
+
+Ctrl+Alt+Shift is recognized by the existing Windows keyboard helper, outside Electron's regular accelerator registration. Any press/release order and left/right variants work; activation occurs once only after all modifiers are released. A regular key or mouse button/wheel event while the chord is held cancels it. Events continue to other applications, so system input-language shortcuts or another application's modifier chord can also respond; this is not an exclusive OS reservation. Native and synthesized input are recognized for shortcuts, matching ordinary shortcut behaviour; injected input still does not count as physical user interruption. The helper emits only the fixed chord event, never a stream of typed characters.
+
+The main process waits for bounded native keyboard readiness before installing a new-profile modifier default. Missing or blocked keyboard monitoring leaves the tray/Settings fallback available. Switching to the modifier chord is refused if monitoring is unavailable, preserving the previous registered shortcut. No native modifier backend is claimed for macOS, X11 or Wayland. Existing personal combinations are retained on upgrade.
+
+
+## Hold activation and Escape
+
+General > Activation style includes Hold to open. On Windows with native keyboard monitoring, the modifier-only shortcut opens as soon as all three modifiers are down. Releasing a key dismisses the inactive wheel; it does not reopen on final release. Conventional registered shortcuts use their native press notification and the first keyboard release to dismiss. A mouse click can select while holding; releasing after opening Ask jinav or starting a task leaves that panel/task available. Shortcut recording does not invoke the wheel. Missing monitoring refuses saving Hold to open with a recovery message; other platforms are not validated for this style.
+
+Escape is handled in the main process before renderer input, with a Windows native event fallback when focus is unavailable. It dismisses inactive menu/prompt surfaces and stops active tasks. Dismissal invalidates an in-flight opening so a late renderer acknowledgement cannot reveal the menu again. Native Escape events are ignored when jinav is inactive. All hooks still pass input to the OS; no desktop input was generated during this change's verification.

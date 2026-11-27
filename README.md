@@ -1,5 +1,9 @@
 # jinav
 
+**Appearance > App names > Always show** keeps captions visible, angled outward from each icon with readable text orientation. Long names are shortened visually; icon buttons retain their complete accessible names. The desktop caption surface ignores mouse input. Existing hover and hidden modes remain available.
+
+**Menu > Show on the wheel > Pinned + recently opened** keeps chosen apps first in your saved order, then fills from recent launch history without duplicates. Pin an app using **Pin app** or directly from the recent list. Pinned apps remain available regardless of age; additional apps use the existing wheel pages. These choices do not change Ask jinav permissions.
+
 A compact desktop launcher with optional, scoped computer use. The Electron / React / TypeScript application follows the approved [Figma wheel and Settings frames](https://www.figma.com/design/LWGhVrGwED8SNHOjFJsgM0?node-id=21-290). This is a Windows development preview; a real model-driven editor/save task remains unverified without provider credentials.
 
 ## Run
@@ -15,7 +19,7 @@ Windows MSI installation defaults to your local Programs folder and offers an op
 
 `npm start` respects Start quietly. Use the tray, the configured shortcut, or `--settings` to open the interface. Starting another instance opens Settings in the existing process. No administrator privileges, account, provider or internet connection are required for the installed launcher. Initial dependency installation requires internet.
 
-New profiles use **Ctrl+Alt+Space**. Existing profiles retain their shortcut, including the earlier Alt+Shift+Space default. The one-time ready notification shows the actual configured shortcut. Conflicts retain the previous working registration and expose Settings through the tray.
+New Windows profiles use **Shift+Ctrl+Alt** with no additional key. Press all three and release them to open or toggle the menu. Existing profiles retain their saved shortcut; choose the new combination in General if desired. Other platforms keep Ctrl+Alt+Space as their new-profile fallback. The one-time ready notification shows the actual configured shortcut. Conflicts retain the previous working registration and expose Settings through the tray.
 
 **General → Open menu → Change** supports key recording or **Type instead** (for example, `Ctrl+Alt+J`). The current shortcut is shown as an actual value, not an empty placeholder. While the dialog is focused, invoking that registered shortcut records it instead of opening the wheel. The previous registration stays active until a replacement succeeds; conflicts appear inside the dialog. Cancel preserves the saved combination.
 
@@ -63,13 +67,13 @@ Progress provides Pause/Resume and Stop; Escape stops an active task. Resume dis
 | `node scripts/radiusSmoke.mjs --packaged` | Check spacing controls, native menu size, exterior labels, frozen geometry and restart persistence in an isolated profile |
 | `npm audit --omit=dev` | Audit runtime dependencies |
 
-Windows executable: `out/jinav-win32-x64/jinav.exe`. ZIP: `out/make/zip/win32/x64/jinav-win32-x64-0.0.1.zip`. Keep the complete extracted application directory together. This unsigned package is not a production release; signing and IT acceptance remain outstanding. Do not disable OS protections.
+Windows executable: `out/jinav-win32-x64/jinav.exe`. ZIP: `out/make/zip/win32/x64/jinav-win32-x64-0.0.2.zip`. Keep the complete extracted application directory together. This unsigned package is not a production release; signing and IT acceptance remain outstanding. Do not disable OS protections.
 
 ## Platform status
 
 | Environment | Actual validation |
 | --- | --- |
-| Windows 11 build 26200, x64, Electron 45.3.3 | Tested launcher/Settings, native app discovery, Notepad activation, persistence, native shortcut conflict, keyboard navigation, transparency and host packaging. Live AI task, physical held-hotkey/edge tests and screen-reader validation remain incomplete. |
+| Windows 11 build 26200, x64, Electron 45.3.3 | Tested launcher/Settings, native app discovery, Notepad activation, persistence, native shortcut conflict, modifier-only recording/toggling, keyboard navigation, transparency and host packaging. Live AI task, physical held-hotkey/edge tests and screen-reader validation remain incomplete. |
 | macOS | Untested. Bundle discovery/native launch exist; window inventory/focus and native input events need implementation/validation. |
 | Linux X11 | Untested. Desktop-entry discovery / `gio launch` exist; native inventory/focus, accessibility bus and window manager need validation. |
 | Linux native Wayland | Experimental, untested compositor placement fallback. Cursor-positioning APIs are not used; shortcut, placement and input capabilities need compositor-specific work. |
@@ -89,3 +93,6 @@ IT may place an optional `deployment-defaults.json` in the packaged `resources` 
 `appIds` accepts exact installed catalogue identifiers without the former six-app count cap. Missing IDs are reported instead of creating pretend shortcuts. This file seeds new profiles only; updates never enforce it over personal choices. See [the implementation contract](docs/launcher-contract.md).
 
 See [architecture](docs/architecture.md), [privacy and troubleshooting](docs/privacy.md), [verification evidence](docs/verification.md), and [screenshots](evidence/screenshots). Manrope and upstream notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No licence for jinav’s own source has been selected.
+
+
+In **General > Activation style**, **Hold to open** keeps the menu visible while your shortcut is held and dismisses it on release. Windows keyboard monitoring must be available. The modifier-only default opens when all three keys are down in this mode; click an item while holding. Escape dismisses the inactive launcher even through the native Windows fallback, and cancels pending menu openings. This change has code-level verification only; VM/manual acceptance of held shortcuts and Escape remains outstanding.

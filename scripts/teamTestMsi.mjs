@@ -96,12 +96,6 @@ try {
       .update(await readFile(target))
       .digest("hex") + "\n",
   );
-  await writeFile(
-    join(releaseRoot, "TEAM-TEST-README.txt"),
-    (
-      await readFile(join(root, "resources/team-test-readme.txt"), "utf8")
-    ).replaceAll("{{MSI_FILENAME}}", `jinav-${version}.msi`),
-  );
   process.stdout.write(`Private test MSI built: ${target}\n`);
 } finally {
   await rm(join(staging, "team-test-credential.bin"), { force: true });

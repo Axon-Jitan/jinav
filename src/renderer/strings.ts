@@ -74,12 +74,14 @@ export const strings = {
   showOnWheel: "Show on the wheel",
   sourceHint: "Choose which apps appear around your pointer.",
   sourceNames: {
+    "pinned-recent": "Pinned + recently opened",
     selected: "Selected apps",
     recent: "Recently opened",
     frequent: "Frequently used",
     running: "Currently open",
   },
   sourceDescriptions: {
+    "pinned-recent": "Your pinned apps first, followed by recently opened apps",
     selected: "Apps you choose, in your order",
     recent: "Latest recorded application launches",
     frequent: "Most launches in the last 30 days",
@@ -101,6 +103,14 @@ export const strings = {
   compactIcons: "Compact (24 px)",
   noBackground: "None",
   hoverNames: "On hover / focus",
+  alwaysNames: "Always show · follow icon direction",
+  pinnedApps: "Pinned apps",
+  pinnedHint:
+    "Always on the wheel, in your order. Recent apps fill the remaining positions; extra apps appear on the next page.",
+  pinApp: "Pin app",
+  unpinApp: "Unpin",
+  dynamicApps: "Added from recently opened",
+  noRecentApps: "Open an app to start filling this section.",
   besideIcon: "Automatic · outside menu",
   monitorUnavailable:
     "Input monitoring unavailable; tasks require this permission or an explicit opt-out.",
@@ -120,6 +130,9 @@ export const strings = {
   openMenu: "Open menu",
   change: "Change",
   activationStyle: "Activation style",
+  holdStyle: "Hold to open",
+  holdHint:
+    "Hold your shortcut to show the menu. Release to dismiss. Windows keyboard monitoring is required.",
   openOnly: "Press to open",
   openOnlyHint:
     "Press to open. Pressing again keeps the menu open; Escape dismisses it.",
@@ -146,14 +159,15 @@ export const strings = {
   activate: "Open selected item",
   dismiss: "Close menu / Stop active task",
   shortcutCapture: "Press your new shortcut",
-  shortcutListening: "Listening for a key combination…",
+  shortcutListening: "Hold the keys, then release them.",
   shortcutType: "Type instead",
   shortcutRecord: "Record keys",
   shortcutManualHint:
-    "Type a combination such as Ctrl+Alt+J. Some shortcuts are reserved by Windows or other apps.",
-  shortcutInvalid: "Enter a modifier and a key, for example Ctrl+Alt+J.",
+    "Type Shift+Ctrl+Alt, or a combination such as Ctrl+Alt+J. Modifier-only shortcuts are supported on Windows.",
+  shortcutInvalid:
+    "Enter Shift+Ctrl+Alt, or modifiers with another key such as Ctrl+Alt+J.",
   shortcutHint:
-    "Use Ctrl, Alt, Shift or Meta with a key. Application-local conflicts may still require a different combination.",
+    "Shift+Ctrl+Alt activates when all three keys are released. Other shortcuts need a key such as Space or J.",
   iconSize: "Icon size",
   background: "Background",
   appNames: "App names",

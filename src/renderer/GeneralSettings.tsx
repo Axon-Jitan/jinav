@@ -13,7 +13,13 @@ export function GeneralSettings({ state }: { state: SettingsState }) {
       <h2 className="section-label">{s.activation}</h2>
       <SettingRow
         title={s.openMenu}
-        hint={c.activationStyle === "toggle" ? s.toggleHint : s.openOnlyHint}
+        hint={
+          c.activationStyle === "hold"
+            ? s.holdHint
+            : c.activationStyle === "toggle"
+              ? s.toggleHint
+              : s.openOnlyHint
+        }
       >
         <div className="keycaps">
           {c.shortcut.split("+").map((key) => (
@@ -37,6 +43,7 @@ export function GeneralSettings({ state }: { state: SettingsState }) {
         >
           <option value="toggle">{s.toggleStyle}</option>
           <option value="open">{s.openOnly}</option>
+          <option value="hold">{s.holdStyle}</option>
         </select>
       </SettingRow>
       <h2 className="section-label">{s.startup}</h2>

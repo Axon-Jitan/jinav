@@ -7,6 +7,8 @@ import gear from "./assets/settings.svg";
 import { BrandLogo } from "./BrandLogo";
 import { wheelPages } from "../shared/wheelPages";
 import { PreviewLabel } from "./PreviewLabel";
+import { wheelLabels } from "../shared/wheelLabels";
+import { WheelLabels } from "./WheelLabels";
 export function RadialMenu({
   config,
   apps = config.apps,
@@ -33,16 +35,27 @@ export function RadialMenu({
     if (!preview) root.current?.focus();
   };
   const geometry = wheelLayout(paging.apps, config.showAsk, radius);
+  const [previewScale, setPreviewScale] = useState(1);
+  const tooltipId = config.appNames === "hover" ? active : undefined;
   useEffect(() => {
-    if (!preview)
-      void window.jinav.tooltip(
-        config.appNames === "hidden" ? null : (active ?? null),
-        paging.page,
+    if (!preview || config.appNames !== "always") return;
+    const card = root.current?.parentElement;
+    if (!card) return;
+    const measure = () =>
+      setPreviewScale(
+        Math.min(
+          1,
+          Math.max(0.25, (card.clientWidth - 48) / (geometry.size + 296)),
+        ),
       );
-    return () => {
-      if (!preview) void window.jinav.tooltip(null);
-    };
-  }, [active, preview, config.appNames, paging.page]);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [preview, config.appNames, geometry.size]);
+  useEffect(() => {
+    if (!preview) void window.jinav.tooltip(tooltipId ?? null, paging.page);
+  }, [tooltipId, preview, config.appNames, paging.page]);
   useEffect(() => {
     if (!preview) root.current?.focus();
   }, [preview]);
@@ -112,7 +125,23 @@ export function RadialMenu({
     <div
       ref={root}
       className={`radial icons-${config.iconSize} background-${config.menuBackground} ${preview ? "preview-wheel" : ""}`}
-      style={{ width: geometry.size, height: geometry.size }}
+      style={{
+        width: geometry.size,
+        height: geometry.size,
+        ...(preview && config.appNames === "always"
+          ? {
+              transform: `scale(${previewScale})`,
+              marginTop: Math.max(
+                16,
+                ((geometry.size + 296) * previewScale - geometry.size) / 2 + 16,
+              ),
+              marginBottom: Math.max(
+                16,
+                ((geometry.size + 296) * previewScale - geometry.size) / 2 + 16,
+              ),
+            }
+          : {}),
+      }}
       onKeyDown={navigate}
       onWheel={(event) => {
         if (
@@ -170,7 +199,7 @@ export function RadialMenu({
         );
       })}
       {preview &&
-        config.appNames !== "hidden" &&
+        config.appNames === "hover" &&
         entries
           .filter((entry) => entry.id === active)
           .map((entry) => {
@@ -185,6 +214,9 @@ export function RadialMenu({
               />
             ) : null;
           })}
+      {preview && config.appNames === "always" && (
+        <WheelLabels labels={wheelLabels(entries, geometry.size)} />
+      )}
       {paging.count > 1 && (
         <button
           className="wheel-page"

@@ -39,3 +39,20 @@ it("accepts real choices and rejects unsupported values", () => {
     configSchema.safeParse({ ...defaultConfig, iconSize: "huge" }).success,
   ).toBe(false);
 });
+
+it("persists hold activation as a validated preference", () => {
+  expect(
+    configSchema.parse({ ...defaultConfig, activationStyle: "hold" })
+      .activationStyle,
+  ).toBe("hold");
+});
+it("validates permanent labels and pinned plus recent while preserving legacy defaults", () => {
+  const config = configSchema.parse({
+    ...defaultConfig,
+    appNames: "always",
+    appSource: "pinned-recent",
+  });
+  expect(config.appNames).toBe("always");
+  expect(config.appSource).toBe("pinned-recent");
+  expect(configSchema.parse(defaultConfig).appNames).toBe("hover");
+});

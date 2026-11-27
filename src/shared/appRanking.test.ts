@@ -50,3 +50,47 @@ it("fills history shortages without duplicates and returns an independent sessio
   expect(config.apps.map((e) => e.id)).toEqual(["a", "b", "c", "d"]);
   expect(appRanking(config, apps, [], [], now)).toEqual(apps);
 });
+it("keeps unused pinned apps first in manual order before changing recent apps", () => {
+  const config = {
+    ...defaultConfig,
+    appSource: "pinned-recent" as const,
+    apps: [apps[3], apps[0]].filter((e) => e !== undefined),
+  };
+  expect(appRanking(config, apps, usage, [], now).map((e) => e.id)).toEqual([
+    "d",
+    "a",
+    "b",
+    "c",
+  ]);
+  expect(appRanking(config, apps, [], [], now).map((e) => e.id)).toEqual([
+    "d",
+    "a",
+  ]);
+  expect(
+    appRanking(
+      config,
+      apps,
+      [...usage, { id: "c", launches: [now], activated: now }],
+      [],
+      now,
+    ).map((e) => e.id),
+  ).toEqual(["d", "a", "c", "b"]);
+  expect(config.apps.map((e) => e.id)).toEqual(["d", "a"]);
+});
+it("keeps all pinned apps reachable across pages without duplicates", () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({
+    id: `p${i}`,
+    name: `App ${i}`,
+    path: `${i}.exe`,
+  }));
+  const result = appRanking(
+    { ...defaultConfig, appSource: "pinned-recent", apps: many },
+    [...many, ...apps],
+    usage,
+    [],
+    now,
+  );
+  expect(result.slice(0, 12)).toEqual(many);
+  expect(new Set(result.map((e) => e.id)).size).toBe(result.length);
+  expect(result.slice(12).map((e) => e.id)).toEqual(["b", "c", "a"]);
+});

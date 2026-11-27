@@ -32,7 +32,7 @@ Official protocol: https://developers.openai.com/api/docs/guides/function-callin
 
 ## Private team-test MSI
 
-The owner selected product version **0.0.1**. Earlier test installers were incorrectly numbered 0.1.x; uninstall one of those before installing 0.0.1, since the existing MSI upgrade policy rejects downgrades. The upgrade identity remains stable; no downgrade check is bypassed.
+The owner selected product version **0.0.2**. Earlier test installers were incorrectly numbered 0.1.x; uninstall one of those before installing 0.0.2, since the existing MSI upgrade policy rejects downgrades. The upgrade identity remains stable; no downgrade check is bypassed.
 
 The owner explicitly requested a shareable MSI containing the temporary test key. This is a narrow exception for private testing, not secure distribution of a production master key. Anyone with the MSI or installed files can extract the shared key and spend the associated API quota. Revocation ends API access for every recipient. Share privately with the authorized team, set a provider-side usage budget, revoke after testing, and do not upload this artifact to the public repository or a release.
 

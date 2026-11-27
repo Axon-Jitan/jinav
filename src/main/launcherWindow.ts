@@ -22,6 +22,7 @@ import {
 } from "../shared/wheelGeometry";
 import { wheelLayout } from "../shared/wheelLayout";
 import { wheelPages } from "../shared/wheelPages";
+import { LABEL_PADDING, wheelLabels } from "../shared/wheelLabels";
 export class LauncherWindow {
   readonly window: BrowserWindow;
   readonly settings: SettingsWindow;
@@ -48,6 +49,20 @@ export class LauncherWindow {
   }
   taskActive: () => boolean = () => false;
   private opening = false;
+  private openingMode = "menu";
+  private generation = 0;
+  onEscape: () => void = () => this.dismiss();
+  holdOpen() {
+    if (this.taskActive() || this.window.isVisible() || this.opening) return;
+    void this.show().catch(() => void this.settings.show());
+  }
+  holdClose() {
+    if (
+      (this.opening && this.openingMode === "menu") ||
+      (this.mode === "menu" && this.window.isVisible())
+    )
+      this.dismiss();
+  }
   private readyToken: string | undefined;
   private acknowledge: (() => void) | undefined;
   viewReady(token: string) {
@@ -86,6 +101,12 @@ export class LauncherWindow {
         sandbox: true,
       },
     });
+    this.window.webContents.on("before-input-event", (event, input) => {
+      if (input.type === "keyDown" && input.key === "Escape") {
+        event.preventDefault();
+        this.onEscape();
+      }
+    });
     this.window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     windowBranding(platform, [this.settings.window, this.window]);
     this.window.webContents.on("will-navigate", (e) => e.preventDefault());
@@ -99,20 +120,23 @@ export class LauncherWindow {
     void this.window.loadFile(join(__dirname, "../renderer/index.html"));
   }
   async showSettings(page: import("../shared/bridge").SettingsPage = "menu") {
+    this.generation++;
     this.returnToSettings = false;
-    this.tooltip.window.hide();
+    this.tooltip.hide();
     this.window.hide();
     await this.settings.show(page);
   }
   async show(mode = "menu") {
     if (mode === "menu" && this.taskActive()) mode = "progress";
-    this.tooltip.window.hide();
+    this.tooltip.hide();
     if (mode === "settings") {
       await this.showSettings();
       return;
     }
     if (this.opening) return;
+    this.openingMode = mode;
     this.opening = true;
+    const generation = ++this.generation;
     const before = performance.now();
     const point = this.platform.isWayland
       ? undefined
@@ -137,6 +161,7 @@ export class LauncherWindow {
         this.wheelShowAsk = this.resolvePreferences().showAsk;
         this.geometry = wheelGeometry(this.resolveRadius());
       }
+      if (generation !== this.generation) return;
       this.mode = mode;
       const width = mode === "menu" ? this.geometry.size : 360;
       const height = mode === "menu" ? this.geometry.size : 380;
@@ -146,6 +171,15 @@ export class LauncherWindow {
         area.y,
         Math.min(this.anchor.y - height / 2, area.y + area.height - height),
       );
+      if (mode === "menu" && this.resolvePreferences().appNames === "always") {
+        const envelope = menuBounds(
+          this.anchor,
+          area,
+          this.geometry.size + LABEL_PADDING * 2,
+        );
+        bounds.x = envelope.x + (envelope.width - bounds.width) / 2;
+        bounds.y = envelope.y + (envelope.height - bounds.height) / 2;
+      }
       if (this.platform.isWayland) this.window.setSize(width, height);
       else
         this.window.setBounds({
@@ -176,9 +210,12 @@ export class LauncherWindow {
         };
         this.window.webContents.send(channels.view, mode, this.readyToken);
       });
+      if (generation !== this.generation) return;
       if (this.returnToSettings) this.settings.window.hide();
       this.window.show();
       this.window.focus();
+      if (mode === "menu" && this.resolvePreferences().appNames === "always")
+        this.label(null);
       if (appRuntime().development)
         logger.info("launcher-show", {
           mode,
@@ -200,7 +237,31 @@ export class LauncherWindow {
     }
   }
   label(id: string | null, page = 0) {
-    this.tooltip.window.hide();
+    if (
+      this.window.isVisible() &&
+      this.mode === "menu" &&
+      this.resolvePreferences().appNames === "always"
+    ) {
+      const apps = wheelPages(this.wheelApps, page).apps;
+      const layout = wheelLayout(apps, this.wheelShowAsk, this.geometry.radius);
+      this.tooltip.showLabels(
+        wheelLabels(
+          layout.entries.map((entry) => ({
+            point: entry.point,
+            name:
+              entry.kind === "app"
+                ? entry.app.name
+                : entry.kind === "ask"
+                  ? "Ask jinav"
+                  : "Settings",
+          })),
+          layout.size,
+        ),
+        this.window.getBounds(),
+      );
+      return;
+    }
+    this.tooltip.hide();
     if (
       !id ||
       !this.window.isVisible() ||
@@ -231,8 +292,13 @@ export class LauncherWindow {
       this.resolvePreferences().labelPosition,
     );
   }
+  escape() {
+    if (this.opening || this.window.isVisible()) this.onEscape();
+  }
   dismiss(restore = true) {
-    this.tooltip.window.hide();
+    this.generation++;
+    this.acknowledge?.();
+    this.tooltip.hide();
     this.window.hide();
     if (this.returnToSettings) {
       this.returnToSettings = false;

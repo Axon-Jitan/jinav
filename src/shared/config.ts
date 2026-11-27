@@ -1,5 +1,6 @@
 // Defines the persisted configuration contract; contains no storage operations.
 import { z } from "zod";
+import { MODIFIER_SHORTCUT } from "./shortcutInput";
 import {
   MIN_WHEEL_RADIUS,
   MAX_WHEEL_RADIUS,
@@ -21,13 +22,13 @@ export const configSchema = z.object({
       "Choose distinct applications",
     ),
   appSource: z
-    .enum(["selected", "recent", "frequent", "running"])
+    .enum(["selected", "recent", "frequent", "running", "pinned-recent"])
     .default("selected"),
   showAsk: z.boolean().default(true),
-  activationStyle: z.enum(["toggle", "open"]).default("toggle"),
+  activationStyle: z.enum(["toggle", "open", "hold"]).default("toggle"),
   iconSize: z.enum(["small", "medium", "large"]).default("medium"),
   menuBackground: z.enum(["none", "soft", "solid"]).default("none"),
-  appNames: z.enum(["hover", "hidden"]).default("hover"),
+  appNames: z.enum(["hover", "hidden", "always"]).default("hover"),
   labelPosition: z.enum(["auto", "top", "bottom"]).default("auto"),
   theme: z.enum(["light", "dark", "system"]).default("light"),
   menuRadius: z
@@ -92,7 +93,7 @@ export const defaultConfig: Config = {
   confirmExternal: true,
   confirmDeletion: true,
   keepTaskHistory: false,
-  shortcut: "Ctrl+Alt+Space",
+  shortcut: MODIFIER_SHORTCUT,
   launchOnLogin: false,
   reducedMotion: false,
   aiEnabled: false,

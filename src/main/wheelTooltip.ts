@@ -3,8 +3,43 @@ import { BrowserWindow, screen } from "electron";
 import { join } from "node:path";
 import { tooltipBounds } from "../shared/tooltipBounds";
 import type { Bounds } from "../shared/menuBounds";
+import { labelSurface, type WheelLabel } from "../shared/wheelLabels";
+import type { TooltipContent } from "../shared/bridge";
 export class WheelTooltip {
   readonly window: BrowserWindow;
+  private revision = 0;
+  hide() {
+    this.revision++;
+    this.window.hide();
+  }
+  private present(bounds: Bounds, content: TooltipContent) {
+    const revision = ++this.revision;
+    const display = () => {
+      if (revision !== this.revision) return;
+      this.window.setBounds(bounds);
+      this.window.webContents.send("jinav:tooltipText", content);
+      this.window.showInactive();
+    };
+    if (this.window.webContents.isLoading())
+      this.window.webContents.once("did-finish-load", display);
+    else display();
+  }
+  showLabels(labels: WheelLabel[], wheel: Bounds) {
+    const area = screen.getDisplayNearestPoint({
+      x: wheel.x + wheel.width / 2,
+      y: wheel.y + wheel.height / 2,
+    }).workArea;
+    const bounds = labelSurface(wheel, area);
+    this.present(bounds, {
+      text: "",
+      side: "top",
+      labels: labels.map((label) => ({
+        ...label,
+        x: label.x + wheel.x - bounds.x,
+        y: label.y + wheel.y - bounds.y,
+      })),
+    });
+  }
   constructor() {
     this.window = new BrowserWindow({
       width: 100,
@@ -65,8 +100,6 @@ export class WheelTooltip {
           : bounds.y + bounds.height <= wheel.y
             ? "top"
             : "bottom";
-    this.window.setBounds(bounds);
-    this.window.webContents.send("jinav:tooltipText", { text: name, side });
-    this.window.showInactive();
+    this.present(bounds, { text: name, side });
   }
 }

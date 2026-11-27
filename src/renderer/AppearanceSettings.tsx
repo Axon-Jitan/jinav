@@ -26,6 +26,7 @@ export function AppearanceSettings({ state }: { state: SettingsState }) {
       "appNames",
       s.appNames,
       [
+        ["always", s.alwaysNames],
         ["hover", s.hoverNames],
         ["hidden", s.hideNames],
       ],
@@ -52,11 +53,22 @@ export function AppearanceSettings({ state }: { state: SettingsState }) {
   return (
     <>
       {fields.map(([key, label, options]) => (
-        <SettingRow key={key} title={label}>
+        <SettingRow
+          key={key}
+          title={label}
+          hint={
+            key === "labelPosition" && state.config.appNames === "always"
+              ? "Always-visible labels follow each icon outward. Placement below applies to hover labels."
+              : undefined
+          }
+        >
           <select
             aria-label={label}
             value={state.config[key]}
-            disabled={state.busy}
+            disabled={
+              state.busy ||
+              (key === "labelPosition" && state.config.appNames === "always")
+            }
             onChange={(event) =>
               void state.update({ [key]: event.target.value })
             }

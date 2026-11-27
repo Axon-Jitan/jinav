@@ -10,15 +10,19 @@ Setup:
    folder you can write to. Normal installation does not require administrator
    access. Cancel an older failed installer before using this rebuilt package.
    If a previous test build labelled 0.1.0 or 0.1.1 is installed, uninstall it
-   first. The corrected product version is 0.0.1; Windows blocks version downgrades.
+   first. The corrected product version is 0.0.2; Windows blocks version downgrades.
 3. Open "jinav (team test)" from the Start menu. Access is already configured.
 4. In Menu, add installed apps to the launcher.
    To change the shortcut, open General > Change. Record keys or choose "Type
    instead" and enter a combination such as Ctrl+Alt+J. Conflicts appear in the
-   dialog and keep the previous shortcut working. Version 0.0.1 includes this fix.
+   dialog and keep the previous shortcut working. Shift+Ctrl+Alt is supported on
+   Windows: press all three, then release them to record or activate it.
 5. In Ask jinav, enable AI, read and accept the provider disclosure, and choose
    allowed apps or All installed apps. Physical input is a separate permission.
-6. Use the configured shortcut (new profiles: Ctrl+Alt+Space), then Ask jinav.
+6. Use the configured shortcut (new Windows profiles: Shift+Ctrl+Alt).
+   Existing profiles keep their saved shortcut. To use the new default, change
+   it in General > Change. Press all three and release them to open the menu,
+   then choose Ask jinav.
    Start with: "Open Notepad and leave it ready for me to type."
 7. Use Stop to cancel a task. Stop does not undo actions already delivered.
 

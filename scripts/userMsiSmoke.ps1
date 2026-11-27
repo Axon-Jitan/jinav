@@ -1,5 +1,5 @@
-﻿# Installs the owned MSI as a standard user to verify default/custom paths, repair, and safe uninstall.
-param([string]$MsiPath='out/release/jinav-0.0.1.msi')
+# Installs the owned MSI as a standard user to verify default/custom paths, repair, and safe uninstall.
+param([string]$MsiPath='out/release/jinav-0.0.2.msi')
 $ErrorActionPreference='Stop'
 $taskRoot=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $taskMsi=(Resolve-Path -LiteralPath $MsiPath).Path

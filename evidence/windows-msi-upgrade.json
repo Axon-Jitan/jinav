@@ -1,0 +1,14 @@
+﻿{
+    "kind":  "real-windows-msi-upgrade",
+    "date":  "2026-11-26",
+    "result":  "passed",
+    "standardUser":  true,
+    "exitCode":  0,
+    "sameVersionUpgrade":  true,
+    "previousInstallationRemoved":  true,
+    "newProductRegistered":  true,
+    "installedLauncherExists":  true,
+    "settingsPreserved":  true,
+    "protectedStorePreserved":  true,
+    "artifactSha256":  "c3addc1f12a44f95d8412da1dad280a69fac35fd599fcf5cb35bdb0dc802d418"
+}

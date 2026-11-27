@@ -52,7 +52,7 @@ export function SourceSelector({
             e.key === "Home"
               ? 0
               : e.key === "End"
-                ? 3
+                ? modes.length - 1
                 : current + (e.key === "ArrowDown" ? 1 : -1),
           );
         }

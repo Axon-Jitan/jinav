@@ -44,6 +44,7 @@ export function windowsAdapter(): PlatformAdapter {
     label: "Windows",
     isWayland: false,
     executableSuffix: ".exe",
+    modifierOnlyShortcuts: true,
     configureBrand: () => app.setAppUserModelId(WINDOWS_APP_ID),
     configureWindowBrand: windowsWindowBrand,
     nativeIconPath: (resources) => join(resources, "icon.ico"),

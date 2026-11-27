@@ -49,6 +49,12 @@ export function MenuSettings({
     };
   }, [c, onError]);
   const entries = c.appSource === "selected" ? c.apps : derived;
+  const hybrid = c.appSource === "pinned-recent";
+  const editable = c.appSource === "selected" || hybrid;
+  const listedEntries = editable ? c.apps : entries;
+  const recentEntries = hybrid
+    ? entries.filter((entry) => !c.apps.some((pin) => pin.id === entry.id))
+    : [];
   const reorder = (from: number, to: number) => {
     const apps = [...c.apps];
     const entry = apps.splice(from, 1)[0];
@@ -101,24 +107,26 @@ export function MenuSettings({
             <>
               <div className="section-heading">
                 <div>
-                  <h2>{s.sourceNames[c.appSource]}</h2>
+                  <h2>{hybrid ? s.pinnedApps : s.sourceNames[c.appSource]}</h2>
                   <p className="hint">
-                    {c.appSource === "selected"
-                      ? s.dragHint
-                      : s.sourceDescriptions[c.appSource]}
+                    {hybrid
+                      ? s.pinnedHint
+                      : c.appSource === "selected"
+                        ? s.dragHint
+                        : s.sourceDescriptions[c.appSource]}
                   </p>
                 </div>
-                {c.appSource === "selected" && (
+                {editable && (
                   <button disabled={state.busy} onClick={() => setPicker(true)}>
-                    {s.addApp}
+                    {hybrid ? s.pinApp : s.addApp}
                   </button>
                 )}
               </div>
               <ol className="selected-apps">
-                {entries.map((entry, index) => (
+                {listedEntries.map((entry, index) => (
                   <li
                     key={entry.id}
-                    draggable={c.appSource === "selected" && !state.busy}
+                    draggable={editable && !state.busy}
                     onDragStart={() => setDragged(index)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
@@ -136,7 +144,7 @@ export function MenuSettings({
                       )}
                     </span>
                     <span className="app-name">{entry.name}</span>
-                    {c.appSource === "selected" && (
+                    {editable && (
                       <details className="app-actions">
                         <summary aria-label={`${s.change} ${entry.name}`}>
                           ⋯
@@ -162,7 +170,7 @@ export function MenuSettings({
                               })
                             }
                           >
-                            {s.remove}
+                            {hybrid ? s.unpinApp : s.remove}
                           </button>
                         </div>
                       </details>
@@ -170,15 +178,47 @@ export function MenuSettings({
                   </li>
                 ))}
               </ol>
-              {!entries.length && (
+              {!listedEntries.length && (
                 <p className="hint">
                   {c.appSource === "running" ? s.noRunning : s.none}
                 </p>
               )}
+              {hybrid && (
+                <section className="dynamic-apps">
+                  <h2 className="section-label">{s.dynamicApps}</h2>
+                  <ol className="selected-apps">
+                    {recentEntries.map((entry) => (
+                      <li key={entry.id}>
+                        <span className="small-icon">
+                          {entry.icon ? (
+                            <img src={entry.icon} alt="" />
+                          ) : (
+                            entry.name.slice(0, 1)
+                          )}
+                        </span>
+                        <span className="app-name">{entry.name}</span>
+                        <button
+                          disabled={state.busy}
+                          onClick={() =>
+                            void state.update({ apps: [...c.apps, entry] })
+                          }
+                        >
+                          {s.pinApp}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                  {!recentEntries.length && (
+                    <p className="hint">{s.noRecentApps}</p>
+                  )}
+                </section>
+              )}
               {c.appSource !== "selected" && (
                 <div className="ranking-note">
                   <p className="hint">{s.rankingPrivacy}</p>
-                  {["recent", "frequent"].includes(c.appSource) && (
+                  {["recent", "frequent", "pinned-recent"].includes(
+                    c.appSource,
+                  ) && (
                     <button onClick={() => setClear(true)}>
                       {s.clearAppHistory}
                     </button>
@@ -241,7 +281,10 @@ export function MenuSettings({
             void window.jinav.clearAppHistory().then((r) => {
               if (!r.ok) state.onError(r.error);
               else {
-                setDerived(c.apps);
+                void window.jinav.wheelApps().then((apps) => {
+                  if (apps.ok) setDerived(apps.value);
+                  else state.onError(apps.error);
+                });
                 setClear(false);
               }
             })

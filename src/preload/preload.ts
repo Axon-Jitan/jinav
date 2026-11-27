@@ -7,6 +7,13 @@ import {
   type TooltipContent,
 } from "../shared/bridge";
 import type { TaskState } from "../shared/task";
+// Preserve the initial label payload if React subscribes after did-finish-load.
+let latestTooltip: TooltipContent | undefined;
+const tooltipListeners = new Set<(content: TooltipContent) => void>();
+ipcRenderer.on(channels.tooltipText, (_event, content: TooltipContent) => {
+  latestTooltip = content;
+  for (const callback of tooltipListeners) callback(content);
+});
 const bridge: Bridge = {
   bootstrap: () => ipcRenderer.invoke(channels.bootstrap),
   discover: () => ipcRenderer.invoke(channels.discover),
@@ -41,12 +48,11 @@ const bridge: Bridge = {
   pauseTask: (paused) => ipcRenderer.invoke(channels.pauseTask, paused),
   tooltip: (id, page = 0) => ipcRenderer.invoke(channels.tooltip, { id, page }),
   onTooltip: (callback) => {
-    const listener = (
-      _event: Electron.IpcRendererEvent,
-      content: TooltipContent,
-    ) => callback(content);
-    ipcRenderer.on(channels.tooltipText, listener);
-    return () => ipcRenderer.removeListener(channels.tooltipText, listener);
+    tooltipListeners.add(callback);
+    if (latestTooltip) callback(latestTooltip);
+    return () => {
+      tooltipListeners.delete(callback);
+    };
   },
   saveKey: (key) => ipcRenderer.invoke(channels.saveKey, key),
   testModel: () => ipcRenderer.invoke(channels.testModel),

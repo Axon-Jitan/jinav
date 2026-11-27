@@ -96,6 +96,10 @@ export function launcherIpc(
       )
         throw Error("Select applications from the native picker.");
     }
+    if (next.activationStyle === "hold" && !store.inputMonitoring)
+      throw Error(
+        "Hold to open requires Windows keyboard monitoring. Use Press to open or restart jinav.",
+      );
     const previous = store.config;
     if (
       next.model !== previous.model ||
@@ -106,7 +110,7 @@ export function launcherIpc(
       store.modelConnected = false;
     if (!shortcuts.replace(next.shortcut))
       throw Error(
-        "Shortcut unavailable. The previous working shortcut is retained; choose another combination or use the tray.",
+        "Shortcut unavailable. Modifier-only shortcuts need Windows keyboard monitoring. The previous working shortcut is retained; choose another combination or use the tray.",
       );
     try {
       next.apps = await Promise.all(next.apps.map((e) => catalogue.icon(e)));

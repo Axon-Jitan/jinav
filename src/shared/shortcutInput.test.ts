@@ -2,6 +2,8 @@
 import { expect, it } from "vitest";
 import { shortcutInput, shortcutFromKey } from "./shortcutInput";
 it("normalizes typed modifiers, ordering and supported keys", () => {
+  expect(shortcutInput("SHIFT+CTRL+ALT")).toBe("Ctrl+Alt+Shift");
+  expect(shortcutInput("Control+Alt+Shift")).toBe("Ctrl+Alt+Shift");
   expect(shortcutInput(" alt + control + j ")).toBe("Ctrl+Alt+J");
   expect(shortcutInput("Option+Shift+space")).toBe("Alt+Shift+Space");
   expect(shortcutInput("Win+F12")).toBe("Super+F12");
@@ -14,6 +16,9 @@ it("rejects incomplete or unsupported shortcuts", () => {
     "J",
     "Ctrl",
     "Ctrl+",
+    "Ctrl+Shift",
+    "Alt+Shift",
+    "Ctrl+Alt+Shift+Super",
     "Ctrl+Control+J",
     "Ctrl+F25",
     "Unknown+J",

@@ -1,0 +1,10 @@
+{
+  "kind": "real-modifier-shortcut",
+  "packaged": true,
+  "nativeKeyDelivery": true,
+  "result": "passed",
+  "checks": [
+    "fresh Windows profile defaults to the modifier-only chord; manual aliases save with AI disabled",
+    "native modifier-only input records without a regular key, toggles the menu open/closed, and a mixed F12 chord does not trigger the launcher"
+  ]
+}

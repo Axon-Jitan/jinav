@@ -14,6 +14,7 @@ const aliases: Record<string, string> = {
   cmdorctrl: "CommandOrControl",
 };
 const order = ["CommandOrControl", "Ctrl", "Alt", "Shift", "Command", "Super"];
+export const MODIFIER_SHORTCUT = "Ctrl+Alt+Shift";
 const keys = [
   "Space",
   "Enter",
@@ -44,6 +45,13 @@ const keys = [
 ];
 export function shortcutInput(value: string): string | undefined {
   const parts = value.split("+").map((part) => part.trim());
+  const onlyModifiers = parts.map((part) => aliases[part.toLowerCase()]);
+  if (
+    parts.length === 3 &&
+    new Set(onlyModifiers).size === 3 &&
+    ["Ctrl", "Alt", "Shift"].every((part) => onlyModifiers.includes(part))
+  )
+    return MODIFIER_SHORTCUT;
   const last = parts.pop();
   if (!last || parts.length === 0) return;
   const modifiers = parts.map((part) => aliases[part.toLowerCase()]);

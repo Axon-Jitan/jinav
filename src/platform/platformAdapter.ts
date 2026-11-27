@@ -4,6 +4,9 @@ import type { TargetWindow } from "../shared/task";
 import type { BrowserWindow } from "electron";
 export type DesktopEvent =
   | { kind: "ready" | "unavailable" | "release" }
+  | { kind: "escape" }
+  | { kind: "modifier-hold"; active: boolean }
+  | { kind: "modifier-shortcut"; shortcut: "Ctrl+Alt+Shift" }
   | { kind: "input"; at: number; windowId: string }
   | {
       kind: "window";
@@ -16,6 +19,7 @@ export interface PlatformAdapter {
   label: string;
   isWayland: boolean;
   executableSuffix: string;
+  modifierOnlyShortcuts?: boolean;
   configureBrand?(icon: string): void;
   nativeIconPath?(resources: string): string;
   configureWindowBrand?(

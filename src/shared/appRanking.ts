@@ -45,6 +45,14 @@ export function appRanking(
         a.id.localeCompare(b.id)
       );
     });
+  if (config.appSource === "pinned-recent") {
+    const pinned = new Set(config.apps.map((e) => e.id));
+    const identities = new Map(installed.map((e) => [e.id, e]));
+    return [
+      ...config.apps.map((e) => identities.get(e.id) ?? e),
+      ...ranked.filter((e) => !pinned.has(e.id)),
+    ];
+  }
   if (config.appSource !== "running")
     for (const entry of config.apps)
       if (!ranked.some((e) => e.id === entry.id)) ranked.push(entry);
