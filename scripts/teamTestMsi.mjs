@@ -13,6 +13,14 @@ const root = fileURLToPath(new URL("../", import.meta.url)),
   staging = join(privateRoot, "provisioning");
 process.chdir(root);
 const run = promisify(execFile);
+// Allow an isolated build while a tester has the previous package open.
+const packageFolder =
+  process.argv
+    .find((arg) => arg.startsWith("--package-folder="))
+    ?.slice("--package-folder=".length) ?? "package";
+if (!/^[a-zA-Z0-9-]+$/.test(packageFolder))
+  throw Error("Invalid private package folder name");
+const packageRoot = join(privateRoot, packageFolder);
 const wix = await prepareWix(root);
 const fromPackage = process.argv.includes("--from-package");
 await mkdir(staging, { recursive: true });
@@ -42,20 +50,14 @@ try {
   } else {
     const metadata = JSON.parse(
       await readFile(
-        join(
-          privateRoot,
-          "package/jinav-win32-x64/resources/managed-model.json",
-        ),
+        join(packageRoot, "jinav-win32-x64/resources/managed-model.json"),
         "utf8",
       ),
     );
     if (metadata.credentialSource !== "bundled-test")
       throw Error("Expected an existing private team-test package");
     await readFile(
-      join(
-        privateRoot,
-        "package/jinav-win32-x64/resources/team-test-credential.bin",
-      ),
+      join(packageRoot, "jinav-win32-x64/resources/team-test-credential.bin"),
     );
   }
   process.env.JINAV_TEAM_TEST_DIR = staging;
@@ -66,7 +68,7 @@ try {
     dir: root,
     platform: "win32",
     arch: "x64",
-    outDir: join(privateRoot, "package"),
+    outDir: packageRoot,
     overrideTargets: ["@electron-forge/maker-wix"],
     fromPackage,
   });

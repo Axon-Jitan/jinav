@@ -24,6 +24,7 @@ export class AppCatalogue {
     }
   }
   private async readCatalogue() {
+    this.icons.clear();
     this.entries = (await this.platform.discover()).sort((a, b) =>
       a.name.localeCompare(b.name),
     );
@@ -43,6 +44,19 @@ export class AppCatalogue {
     return this.entries;
   }
   async icon(entry: AppEntry) {
+    const discovered =
+      this.entries.find((candidate) => candidate.id === entry.id) ??
+      this.entries.find(
+        (candidate) =>
+          entry.path &&
+          candidate.path.toLowerCase() === entry.path.toLowerCase(),
+      );
+    if (discovered?.icon) {
+      const enriched = { ...entry, icon: discovered.icon };
+      this.icons.set(entry.id, enriched);
+      return enriched;
+    }
+    if (entry.icon && !discovered) return entry;
     const cached = this.icons.get(entry.id);
     if (cached && cached.path === entry.path && cached.name === entry.name)
       return cached;
@@ -50,7 +64,10 @@ export class AppCatalogue {
       const enriched = {
         ...entry,
         icon: (
-          await app.getFileIcon(entry.path || entry.id, { size: "normal" })
+          await app.getFileIcon(
+            /\.lnk$/i.test(entry.id) ? entry.id : entry.path || entry.id,
+            { size: "normal" },
+          )
         ).toDataURL(),
       };
       this.icons.set(entry.id, enriched);

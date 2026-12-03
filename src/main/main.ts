@@ -48,8 +48,10 @@ else
         store.isNewProfile &&
         !platform.modifierOnlyShortcuts &&
         shortcutInput(store.config.shortcut) === MODIFIER_SHORTCUT
-      )
+      ) {
         store.config.shortcut = "Ctrl+Alt+Space";
+        store.config.activationStyle = "toggle";
+      }
       const secrets = new SecretStore(app.getPath("userData"));
       await secrets.load();
       const usage = new UsageStore(app.getPath("userData"));

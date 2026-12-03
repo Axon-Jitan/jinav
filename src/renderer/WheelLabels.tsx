@@ -11,6 +11,7 @@ export function WheelLabels({ labels }: { labels: readonly WheelLabel[] }) {
             left: label.x,
             top: label.y,
             width: label.width,
+            textAlign: label.align ?? "left",
             transform: `translate(-50%, -50%) rotate(${label.angle}deg)`,
           }}
         >

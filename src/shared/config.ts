@@ -25,7 +25,7 @@ export const configSchema = z.object({
     .enum(["selected", "recent", "frequent", "running", "pinned-recent"])
     .default("selected"),
   showAsk: z.boolean().default(true),
-  activationStyle: z.enum(["toggle", "open", "hold"]).default("toggle"),
+  activationStyle: z.enum(["toggle", "open", "hold"]).default("hold"),
   iconSize: z.enum(["small", "medium", "large"]).default("medium"),
   menuBackground: z.enum(["none", "soft", "solid"]).default("none"),
   appNames: z.enum(["hover", "hidden", "always"]).default("hover"),
@@ -78,7 +78,7 @@ export const defaultConfig: Config = {
   apps: [],
   appSource: "selected",
   showAsk: true,
-  activationStyle: "toggle",
+  activationStyle: "hold",
   iconSize: "medium",
   menuBackground: "none",
   appNames: "hover",

@@ -4,7 +4,7 @@ The design reference is Figma file `LWGhVrGwED8SNHOjFJsgM0`: wheel `21:290`, Set
 
 ## Module boundaries
 
-The later Settings request supersedes the fixed visual defaults with persisted choices: toggle/open-only/hold activation, 20/24/32-pixel icons, none/soft/solid wheel backgrounds, hover/focus or hidden names, automatic/above/below captions, and light/dark/system themes. Target sizes remain 44 pixels; task permissions and required sensitive-action confirmations are unchanged. Light, no background, 24-pixel icons and toggle activation remain defaults for existing profiles.
+The later Settings request supersedes the fixed visual defaults with persisted choices: toggle/open-only/hold activation, 20/24/32-pixel icons, none/soft/solid wheel backgrounds, hover/focus or hidden names, automatic/above/below captions, and light/dark/system themes. Target sizes remain 44 pixels; task permissions and required sensitive-action confirmations are unchanged. Light, no background and 24-pixel icons remain the visual defaults. New Windows profiles use hold activation; existing explicit activation choices are preserved. Other platforms retain the conventional toggle fallback.
 
 | Module | Contract |
 | --- | --- |

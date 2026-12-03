@@ -16,13 +16,14 @@ Setup:
    To change the shortcut, open General > Change. Record keys or choose "Type
    instead" and enter a combination such as Ctrl+Alt+J. Conflicts appear in the
    dialog and keep the previous shortcut working. Shift+Ctrl+Alt is supported on
-   Windows: press all three, then release them to record or activate it.
+   Windows: press all three, then release them to record the combination.
 5. In Ask jinav, enable AI, read and accept the provider disclosure, and choose
    allowed apps or All installed apps. Physical input is a separate permission.
 6. Use the configured shortcut (new Windows profiles: Shift+Ctrl+Alt).
    Existing profiles keep their saved shortcut. To use the new default, change
-   it in General > Change. Press all three and release them to open the menu,
-   then choose Ask jinav.
+   it in General > Change and choose Hold to open under Activation style.
+   Hold all three keys to show the menu and release to dismiss it. Click an
+   application or Ask jinav while holding the keys.
    Start with: "Open Notepad and leave it ready for me to type."
 7. Use Stop to cancel a task. Stop does not undo actions already delivered.
 

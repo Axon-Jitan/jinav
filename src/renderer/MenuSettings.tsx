@@ -48,10 +48,22 @@ export function MenuSettings({
       alive = false;
     };
   }, [c, onError]);
-  const entries = c.appSource === "selected" ? c.apps : derived;
+  const selectedApps = c.apps.map((entry) => ({
+    ...entry,
+    icon:
+      (
+        derived.find((candidate) => candidate.id === entry.id) ??
+        derived.find(
+          (candidate) =>
+            entry.path &&
+            candidate.path.toLowerCase() === entry.path.toLowerCase(),
+        )
+      )?.icon ?? entry.icon,
+  }));
+  const entries = c.appSource === "selected" ? selectedApps : derived;
   const hybrid = c.appSource === "pinned-recent";
   const editable = c.appSource === "selected" || hybrid;
-  const listedEntries = editable ? c.apps : entries;
+  const listedEntries = editable ? selectedApps : entries;
   const recentEntries = hybrid
     ? entries.filter((entry) => !c.apps.some((pin) => pin.id === entry.id))
     : [];
@@ -266,7 +278,7 @@ export function MenuSettings({
       )}
       {picker && (
         <AppPicker
-          selected={c.apps}
+          selected={selectedApps}
           onClose={() => setPicker(false)}
           onError={state.onError}
           onConfirm={(apps) => state.update({ apps })}

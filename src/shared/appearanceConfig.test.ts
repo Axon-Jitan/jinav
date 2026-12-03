@@ -1,6 +1,21 @@
 // Verifies visual preferences validate safely for new and existing profiles.
 import { expect, it } from "vitest";
 import { configSchema, defaultConfig } from "./config";
+it("defaults to hold-to-open but preserves an explicitly saved activation preference", () => {
+  expect(defaultConfig.activationStyle).toBe("hold");
+  expect(
+    configSchema.parse({ ...defaultConfig, activationStyle: undefined })
+      .activationStyle,
+  ).toBe("hold");
+  expect(
+    configSchema.parse({ ...defaultConfig, activationStyle: "toggle" })
+      .activationStyle,
+  ).toBe("toggle");
+  expect(
+    configSchema.parse({ ...defaultConfig, activationStyle: "open" })
+      .activationStyle,
+  ).toBe("open");
+});
 it("adds compatible defaults when existing profiles omit appearance preferences", () => {
   const {
     theme,

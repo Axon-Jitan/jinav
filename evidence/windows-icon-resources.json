@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-03",
+  "platform": "Windows 11 x64",
+  "kind": "read-only-shell-icon-resources",
+  "desktopInput": false,
+  "applicationsLaunched": false,
+  "results": [
+    {
+      "name": "Excel",
+      "pngBytes": 4230,
+      "sha256": "639469edbf4224e18363131c2b33c2041dc03fd2cc26c2fd20802a145b2ac7b1"
+    },
+    {
+      "name": "Word",
+      "pngBytes": 4304,
+      "sha256": "2c1811188be0544c0443ab0571045b63dbf7436acb11aa052e502d0146532e41"
+    },
+    {
+      "name": "Notepad",
+      "pngBytes": 1614,
+      "sha256": "c57bbc6fd0d54d124d8845c0a7aa53e2508cfff38720940268cc66df3f15caab"
+    }
+  ]
+}

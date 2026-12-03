@@ -12,8 +12,11 @@ export function wheelSource(
   platform: PlatformAdapter,
 ) {
   return async () => {
-    if (store.config.appSource === "selected") return store.config.apps;
     const entries = await catalogue.discover();
+    if (store.config.appSource === "selected")
+      return Promise.all(
+        store.config.apps.map((entry) => catalogue.icon(entry)),
+      );
     const windows =
       store.config.appSource === "running" ? await platform.windows() : [];
     const running = entries

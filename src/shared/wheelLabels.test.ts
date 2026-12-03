@@ -7,6 +7,36 @@ const apps = Array.from({ length: 6 }, (_, i) => ({
   path: `${i}`,
   name: `Application with a long name ${i}`,
 }));
+it("matches outward sketch directions and uses compact familiar app names", () => {
+  const labels = wheelLabels(
+    [
+      { name: "WINWORD", point: [100, 40] },
+      { name: "Microsoft Excel", point: [142, 58] },
+      { name: "Paint", point: [160, 100] },
+      { name: "SAP", point: [142, 142] },
+      { name: "POWERPNT.EXE", point: [100, 160] },
+      { name: "Microsoft Outlook", point: [40, 100] },
+    ],
+    200,
+  );
+  expect(labels.map((label) => label.text)).toEqual([
+    "Word",
+    "Excel",
+    "Paint",
+    "SAP",
+    "PowerPoint",
+    "Outlook",
+  ]);
+  expect(labels.map((label) => label.angle)).toEqual([-90, -45, 0, 45, 90, 0]);
+  expect(labels.map((label) => label.align)).toEqual([
+    "left",
+    "left",
+    "left",
+    "left",
+    "left",
+    "right",
+  ]);
+});
 it("extends labels outward without upside-down text or icon overlap", () => {
   const layout = wheelLayout(apps, true, 58);
   const labels = wheelLabels(

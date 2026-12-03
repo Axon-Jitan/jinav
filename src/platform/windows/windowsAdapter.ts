@@ -11,6 +11,7 @@ import { packagedExecutablesScript } from "./packagedExecutables";
 import { activatePackagedApp } from "./activatePackagedApp";
 import { DesktopEvents } from "./desktopEvents";
 import { installedApps } from "./installedApps";
+import { windowsAppIcons } from "./appIcons";
 import { windowsWindowBrand, WINDOWS_APP_ID } from "./windowBranding";
 const execute = promisify(execFile);
 async function powershell(
@@ -67,7 +68,7 @@ export function windowsAdapter(): PlatformAdapter {
       const packaged = z
         .array(z.object({ id: z.string(), path: z.string().max(4096) }))
         .parse(JSON.parse(manifests));
-      return installedApps(entries, packaged);
+      return windowsAppIcons(await installedApps(entries, packaged), signal);
     },
     async windows() {
       return (await service.windows()).sort(
