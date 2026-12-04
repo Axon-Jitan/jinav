@@ -4,6 +4,8 @@ import { App } from "./App";
 import { Tooltip } from "./Tooltip";
 import "./styles.css";
 import "./theme.css";
+import "./settings.css";
+import "./picker.css";
 const root = document.getElementById("root");
 if (!root) throw Error("Missing root element");
 createRoot(root).render(

@@ -3,20 +3,14 @@ import { useJinav } from "./useJinav";
 import { useLayoutEffect, useRef } from "react";
 import { RadialMenu } from "./RadialMenu";
 import { SettingsPanel } from "./SettingsPanel";
-import { PromptPanel } from "./PromptPanel";
-import { ProgressPanel } from "./ProgressPanel";
 import { strings as s } from "./strings";
 import { useTheme } from "./useTheme";
 export function App() {
   const state = useJinav();
-  useTheme(state.bootstrap?.config.theme);
-  const hasActiveTask = [
-    "planning",
-    "running",
-    "paused",
-    "waiting_for_approval",
-    "stopping",
-  ].includes(state.task.phase);
+  useTheme(
+    state.bootstrap?.config.theme,
+    state.bootstrap?.config.reducedMotion,
+  );
   const shell = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (shell.current) shell.current.scrollTop = 0;
@@ -38,14 +32,6 @@ export function App() {
           {state.error}
         </div>
       )}
-      {hasActiveTask && state.view !== "progress" && (
-        <button
-          className="global-stop danger"
-          onClick={() => void window.jinav.stopTask()}
-        >
-          {s.stop}
-        </button>
-      )}
       {state.chooser ? (
         <section className="panel">
           <h1>{s.windows}</h1>
@@ -61,20 +47,8 @@ export function App() {
       ) : state.view === "settings" ? (
         <SettingsPanel
           bootstrap={state.bootstrap}
+          route={state.settingsRoute}
           onSaved={state.reload}
-          onError={state.setError}
-        />
-      ) : state.view === "prompt" ? (
-        <PromptPanel
-          bootstrap={state.bootstrap}
-          goal={state.draft}
-          onGoalChange={state.setDraft}
-          onError={state.setError}
-        />
-      ) : state.view === "progress" ? (
-        <ProgressPanel
-          task={state.task}
-          physical={state.bootstrap.config.physicalInput}
           onError={state.setError}
         />
       ) : (
@@ -86,7 +60,7 @@ export function App() {
             state.bootstrap.wheelRadius ?? state.bootstrap.config.menuRadius
           }
           launch={(id) => void state.launch(id)}
-          ask={() => void window.jinav.prompt()}
+          ask={() => {}}
         />
       )}
     </main>

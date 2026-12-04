@@ -35,14 +35,38 @@ export class LauncherWindow {
   resolveRadius: () => number = () => DEFAULT_WHEEL_RADIUS;
   resolvePreferences: () => Pick<
     Config,
-    "activationStyle" | "appNames" | "labelPosition" | "showAsk"
+    | "activationStyle"
+    | "appNames"
+    | "labelPosition"
+    | "showAsk"
+    | "labelDirection"
+    | "labelAngle"
+    | "theme"
+    | "reducedMotion"
   > = () => ({
     activationStyle: "toggle",
     appNames: "hover",
     labelPosition: "auto",
-    showAsk: true,
+    showAsk: false,
+    labelDirection: "radial",
+    labelAngle: 0,
+    theme: "light",
+    reducedMotion: false,
   });
-  private wheelShowAsk = true;
+  appearanceChanged(appearance: Pick<Config, "theme" | "reducedMotion">) {
+    const payload = {
+      theme: appearance.theme,
+      reducedMotion: appearance.reducedMotion,
+    };
+    for (const window of [
+      this.window,
+      this.settings.window,
+      this.tooltip.window,
+    ])
+      if (!window.isDestroyed())
+        window.webContents.send(channels.appearanceChanged, payload);
+  }
+  private wheelShowAsk = false;
   private geometry = wheelGeometry();
   get wheelRadius() {
     return this.geometry.radius;
@@ -80,6 +104,10 @@ export class LauncherWindow {
   private returnToSettings = false;
   private anchor = { x: 0, y: 0 };
   constructor(private readonly platform: PlatformAdapter) {
+    this.tooltip.resolveAppearance = () => ({
+      theme: this.resolvePreferences().theme,
+      reducedMotion: this.resolvePreferences().reducedMotion,
+    });
     const iconPath =
       platform.nativeIconPath?.(appRuntime().resources) ?? appIconPath();
     this.settings = new SettingsWindow(iconPath);
@@ -128,6 +156,7 @@ export class LauncherWindow {
   }
   async show(mode = "menu") {
     if (mode === "menu" && this.taskActive()) mode = "progress";
+    if (mode === "prompt" || mode === "progress") mode = "menu";
     this.tooltip.hide();
     if (mode === "settings") {
       await this.showSettings();
@@ -158,7 +187,7 @@ export class LauncherWindow {
           this.origin = undefined;
         }
         this.wheelApps = structuredClone(await this.resolveApps());
-        this.wheelShowAsk = this.resolvePreferences().showAsk;
+        this.wheelShowAsk = false;
         this.geometry = wheelGeometry(this.resolveRadius());
       }
       if (generation !== this.generation) return;
@@ -256,6 +285,7 @@ export class LauncherWindow {
                   : "Settings",
           })),
           layout.size,
+          this.resolvePreferences(),
         ),
         this.window.getBounds(),
       );

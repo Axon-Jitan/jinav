@@ -1,0 +1,79 @@
+{
+  "environment": "Headless Chromium; production renderer + host validation + real disposable ConfigStore; OS/model boundaries simulated",
+  "browserVersion": "158.0.8127.89",
+  "host": {
+    "platform": "win32",
+    "architecture": "x64",
+    "release": "10.0.26200"
+  },
+  "nativeBoundaries": "Simulated. This command does not verify native desktop or real model end-to-end behaviour.",
+  "reports": [
+    {
+      "name": "First visit, welcome completion and real settings reload",
+      "result": "passed",
+      "durationMs": 1581
+    },
+    {
+      "name": "Every guide topic, quick-start link and keyboard disclosure",
+      "result": "passed",
+      "durationMs": 998
+    },
+    {
+      "name": "Activation modes, startup toggles and shortcut record/type/cancel/conflict",
+      "result": "passed",
+      "durationMs": 1441
+    },
+    {
+      "name": "App picker search, clear, select-all, utilities, chips, browse, save and cancel",
+      "result": "passed",
+      "durationMs": 1116
+    },
+    {
+      "name": "App ordering, removal, source modes, pins, recent limits and history confirmation",
+      "result": "passed",
+      "durationMs": 2141
+    },
+    {
+      "name": "Every appearance choice, angle/radius changes, reset and persisted theme",
+      "result": "passed",
+      "durationMs": 3308
+    },
+    {
+      "name": "Failure feedback, retained settings and retry",
+      "result": "passed",
+      "durationMs": 355
+    },
+    {
+      "name": "Window control routing, preview isolation and explicit menu launch",
+      "result": "passed",
+      "durationMs": 515
+    },
+    {
+      "name": "Responsive guide/settings layouts, dark mode and high contrast",
+      "result": "passed",
+      "durationMs": 1171
+    },
+    {
+      "name": "Keyboard shortcut recording and invalid candidate",
+      "result": "passed",
+      "durationMs": 548
+    },
+    {
+      "name": "Extra app pages, app-action dismissal, pin picker and unpin",
+      "result": "passed",
+      "durationMs": 1098
+    },
+    {
+      "name": "Launcher-only UI and retired assistant entry points",
+      "result": "passed",
+      "durationMs": 387
+    }
+  ],
+  "pageErrors": [],
+  "passed": 12,
+  "total": 12,
+  "recordedAtUTC": "2026-12-04T10:42:48.094Z",
+  "packagedCompiledFilesVerified": 17,
+  "packagedAsarSHA256": "c7afa48245aa38da53fe7defc55390da4f05f647bf12f1e4479406992871f205",
+  "noModelCredentialsOrWorker": true
+}

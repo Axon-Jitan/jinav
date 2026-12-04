@@ -1,7 +1,7 @@
 // Specifies the renderer's named capabilities; exposes no generic IPC.
 import type { AppEntry, Config } from "./config";
 import type { TargetWindow, TaskRequest, TaskState } from "./task";
-export type SettingsPage = "menu" | "general" | "appearance" | "ask";
+export type SettingsPage = "menu" | "general" | "appearance" | "ask" | "help";
 export interface Bootstrap {
   config: Config;
   notice: string;
@@ -18,14 +18,16 @@ export interface Bootstrap {
   teamTestBuild?: boolean;
 }
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+export type AppearancePreferences = Pick<Config, "theme" | "reducedMotion">;
 export interface TooltipContent {
+  appearance?: AppearancePreferences;
   labels?: import("./wheelLabels").WheelLabel[];
   text: string;
   side: "left" | "right" | "top" | "bottom";
 }
 export interface Bridge {
   bootstrap(): Promise<Result<Bootstrap>>;
-  discover(): Promise<Result<AppEntry[]>>;
+  discover(refresh?: boolean): Promise<Result<AppEntry[]>>;
   manualApp(): Promise<Result<AppEntry | null>>;
   saveConfig(config: Config): Promise<Result<string>>;
   shortcutCapture(enabled: boolean): Promise<Result<void>>;
@@ -41,6 +43,10 @@ export interface Bridge {
   prompt(): Promise<Result<void>>;
   tryMenu(): Promise<Result<void>>;
   wheelApps(): Promise<Result<AppEntry[]>>;
+  onWheelChanged(callback: () => void): () => void;
+  onAppearanceChanged(
+    callback: (appearance: AppearancePreferences) => void,
+  ): () => void;
   clearAppHistory(): Promise<Result<void>>;
   pauseTask(paused: boolean): Promise<Result<void>>;
   tooltip(id: string | null, page?: number): Promise<Result<void>>;
@@ -74,6 +80,8 @@ export const channels = {
   prompt: "jinav:prompt",
   tryMenu: "jinav:tryMenu",
   wheelApps: "jinav:wheelApps",
+  wheelChanged: "jinav:wheelChanged",
+  appearanceChanged: "jinav:appearanceChanged",
   clearAppHistory: "jinav:clearAppHistory",
   pauseTask: "jinav:pauseTask",
   tooltip: "jinav:tooltip",

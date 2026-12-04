@@ -1,0 +1,135 @@
+{
+  "environment": "Headless Chromium; production renderer + host validation + real disposable ConfigStore; OS/model boundaries simulated",
+  "browserVersion": "158.0.8127.89",
+  "host": {
+    "platform": "win32",
+    "architecture": "x64",
+    "release": "10.0.26200"
+  },
+  "nativeBoundaries": "Simulated. This command does not verify native desktop or real model end-to-end behaviour.",
+  "reports": [
+    {
+      "name": "First visit, welcome completion and real settings reload",
+      "result": "passed",
+      "durationMs": 995
+    },
+    {
+      "name": "Every guide topic, quick-start link and keyboard disclosure",
+      "result": "passed",
+      "durationMs": 764
+    },
+    {
+      "name": "Page headings stay unmarked while keyboard controls retain focus rings",
+      "result": "passed",
+      "durationMs": 359
+    },
+    {
+      "name": "Activation modes, startup toggles and shortcut record/type/cancel/conflict",
+      "result": "passed",
+      "durationMs": 1500
+    },
+    {
+      "name": "App picker search, clear, select-all, utilities, chips, browse, save and cancel",
+      "result": "passed",
+      "durationMs": 943
+    },
+    {
+      "name": "Close/search/chip controls stay outside native drag regions",
+      "result": "passed",
+      "durationMs": 285
+    },
+    {
+      "name": "Loading is dismissible and late discovery cannot close a new picker",
+      "result": "passed",
+      "durationMs": 296
+    },
+    {
+      "name": "Cached apps stay usable during refresh and discovery failures recover",
+      "result": "passed",
+      "durationMs": 413
+    },
+    {
+      "name": "Save failure remains recoverable and close works while saving",
+      "result": "passed",
+      "durationMs": 634
+    },
+    {
+      "name": "Picker fits small windows and follows light/dark palettes",
+      "result": "passed",
+      "durationMs": 633
+    },
+    {
+      "name": "Window command failures are visible and controls can retry",
+      "result": "passed",
+      "durationMs": 291
+    },
+    {
+      "name": "App ordering, removal, source modes, pins, recent limits and history confirmation",
+      "result": "passed",
+      "durationMs": 1975
+    },
+    {
+      "name": "Every appearance choice, angle/radius changes, reset and persisted theme",
+      "result": "passed",
+      "durationMs": 2991
+    },
+    {
+      "name": "Failure feedback, retained settings and retry",
+      "result": "passed",
+      "durationMs": 273
+    },
+    {
+      "name": "Window control routing, preview isolation and explicit menu launch",
+      "result": "passed",
+      "durationMs": 389
+    },
+    {
+      "name": "Responsive guide/settings layouts, dark mode and high contrast",
+      "result": "passed",
+      "durationMs": 744
+    },
+    {
+      "name": "Keyboard shortcut recording and invalid candidate",
+      "result": "passed",
+      "durationMs": 416
+    },
+    {
+      "name": "Extra app pages, app-action dismissal, pin picker and unpin",
+      "result": "passed",
+      "durationMs": 833
+    },
+    {
+      "name": "Launcher-only UI and retired assistant entry points",
+      "result": "passed",
+      "durationMs": 258
+    },
+    {
+      "name": "Comfortable default spacing keeps five wheel targets well separated",
+      "result": "passed",
+      "durationMs": 216
+    },
+    {
+      "name": "Readable captions at different angles and compact/spacious radii",
+      "result": "passed",
+      "durationMs": 11721
+    }
+  ],
+  "pageErrors": [],
+  "passed": 21,
+  "total": 21,
+  "recordedDate": "2026-12-04",
+  "version": "0.0.3",
+  "runtime": "Electron 45.3.3",
+  "nativeDesktopClicksVerified": false,
+  "packageVerification": {
+    "compiledFilesMatched": 17,
+    "asarSha256": "b7d778fab5c6893f0710bfc8f5528818ea1b1d973017c954bae75d9e48927f5e",
+    "unsigned": true,
+    "msiSha256": "557e8faff712a0d7ff4a98ddfb21705b9e3efc3a9b23ae536d957c98d7f11988",
+    "zipEntries": [
+      "jinav-0.0.3.msi",
+      "jinav-0.0.3.msi.sha256"
+    ]
+  },
+  "verticalCaptionsVerified": true
+}

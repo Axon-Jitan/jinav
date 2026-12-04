@@ -1,21 +1,16 @@
 // Owns renderer application state through the typed bridge.
 import { useCallback, useEffect, useState } from "react";
-import type { Bootstrap, Result } from "../shared/bridge";
-import type { TaskState, TargetWindow } from "../shared/task";
+import type { Bootstrap, Result, SettingsPage } from "../shared/bridge";
+import type { TargetWindow } from "../shared/task";
 export function useJinav() {
   const [bootstrap, setBootstrap] = useState<Bootstrap>();
   const [view, setView] = useState(
     new URLSearchParams(location.search).get("view") ?? "menu",
   );
-  const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [session, setSession] = useState("");
-  const [task, setTask] = useState<TaskState>({
-    runId: "",
-    phase: "idle",
-    message: "",
-    step: 0,
-  });
+  // Keep the requested page even when Settings has not mounted yet.
+  const [settingsRoute, setSettingsRoute] = useState<{ page: SettingsPage }>();
   const [chooser, setChooser] = useState<{
     id: string;
     windows: TargetWindow[];
@@ -36,11 +31,9 @@ export function useJinav() {
       const data = result(value);
       if (data) setBootstrap(data);
     });
-    void window.jinav.taskState().then((value) => {
-      const state = result(value);
-      if (state) setTask(state);
-    });
-    const offTask = window.jinav.onTask(setTask);
+    const offSettings = window.jinav.onSettingsPage((page) =>
+      setSettingsRoute({ page }),
+    );
     const offView = window.jinav.onView((next, token) => {
       void window.jinav.bootstrap().then((value) => {
         const data = result(value);
@@ -53,28 +46,18 @@ export function useJinav() {
       });
     });
     return () => {
-      offTask();
       offView();
+      offSettings();
     };
   }, [reload, result]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (
-        [
-          "planning",
-          "running",
-          "paused",
-          "waiting_for_approval",
-          "stopping",
-        ].includes(task.phase)
-      )
-        void window.jinav.stopTask();
-      else void window.jinav.hide();
+      void window.jinav.hide();
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [view, task.phase]);
+  }, [view]);
   const launch = async (id: string, windowId?: string) => {
     setError("");
     const windows = result(await window.jinav.launch(id, windowId));
@@ -83,14 +66,12 @@ export function useJinav() {
   };
   return {
     bootstrap,
-    draft,
-    setDraft,
+    settingsRoute,
     session,
     view,
     setView,
     error,
     setError,
-    task,
     chooser,
     launch,
     reload,

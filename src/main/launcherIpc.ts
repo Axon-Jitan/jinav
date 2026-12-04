@@ -11,6 +11,7 @@ import type { LauncherWindow } from "./launcherWindow";
 import type { PlatformAdapter } from "../platform/platformAdapter";
 import { taskPermissions } from "../shared/appAccess";
 import { appRuntime } from "./appRuntime";
+import { launcherOnlyConfig } from "../shared/launcherOnly";
 export function launcherIpc(
   register: (
     channel: string,
@@ -23,6 +24,7 @@ export function launcherIpc(
   platform: PlatformAdapter,
   onPermissionsChanged: () => void = () => {},
 ) {
+  const manualApps = new Map<string, import("../shared/config").AppEntry>();
   register(channels.shortcutCapture, (value) => {
     const enabled = z.boolean().parse(value);
     shortcuts.capture = enabled
@@ -40,7 +42,9 @@ export function launcherIpc(
         }
       : undefined;
   });
-  register(channels.discover, async () => catalogue.discover(true));
+  register(channels.discover, async (value) =>
+    catalogue.discover(z.boolean().default(true).parse(value)),
+  );
   register(channels.manualApp, async () => {
     const result = await dialog.showOpenDialog(
       launcher.settings.window.isVisible()
@@ -74,10 +78,11 @@ export function launcherIpc(
       path,
     });
     catalogue.entries.push(entry);
+    manualApps.set(entry.id, entry);
     return entry;
   });
   const saveConfig = async (value: unknown) => {
-    const next = configSchema.parse(value);
+    const next = launcherOnlyConfig(configSchema.parse(value));
     if (
       store.managedModel &&
       (next.provider !== store.config.provider ||
@@ -90,17 +95,23 @@ export function launcherIpc(
         !catalogue.entries.some(
           (e) => e.id === entry.id && e.path === entry.path,
         ) &&
+        manualApps.get(entry.id)?.path !== entry.path &&
         ![...store.config.apps, ...store.config.allowedApps].some(
           (e) => e.id === entry.id && e.path === entry.path,
         )
       )
         throw Error("Select applications from the native picker.");
     }
-    if (next.activationStyle === "hold" && !store.inputMonitoring)
+    const previous = store.config;
+    const shortcutChanged = next.shortcut !== previous.shortcut;
+    if (
+      next.activationStyle === "hold" &&
+      (next.activationStyle !== previous.activationStyle || shortcutChanged) &&
+      !store.inputMonitoring
+    )
       throw Error(
         "Hold to open requires Windows keyboard monitoring. Use Press to open or restart jinav.",
       );
-    const previous = store.config;
     if (
       next.model !== previous.model ||
       next.provider !== previous.provider ||
@@ -108,7 +119,7 @@ export function launcherIpc(
       next.cloudConsent !== previous.cloudConsent
     )
       store.modelConnected = false;
-    if (!shortcuts.replace(next.shortcut))
+    if (shortcutChanged && !shortcuts.replace(next.shortcut))
       throw Error(
         "Shortcut unavailable. Modifier-only shortcuts need Windows keyboard monitoring. The previous working shortcut is retained; choose another combination or use the tray.",
       );
@@ -125,7 +136,7 @@ export function launcherIpc(
         onPermissionsChanged();
       await store.save(next);
     } catch (error) {
-      shortcuts.replace(previous.shortcut);
+      if (shortcutChanged) shortcuts.replace(previous.shortcut);
       if (next.launchOnLogin !== previous.launchOnLogin) {
         try {
           app.setLoginItemSettings({
@@ -141,6 +152,11 @@ export function launcherIpc(
       }
       throw error;
     }
+    if (
+      next.theme !== previous.theme ||
+      next.reducedMotion !== previous.reducedMotion
+    )
+      launcher.appearanceChanged(next);
     return "Settings saved";
   };
   let writes: Promise<unknown> = Promise.resolve();
@@ -182,8 +198,9 @@ export function launcherIpc(
   register(channels.settings, (value) =>
     launcher.showSettings(
       z
-        .enum(["menu", "general", "appearance", "ask"])
+        .enum(["menu", "general", "appearance", "ask", "help"])
         .default("menu")
+        .transform((page) => (page === "ask" ? "menu" : page))
         .parse(value),
     ),
   );
@@ -196,8 +213,9 @@ export function launcherIpc(
     launcher.viewReady(z.string().uuid().parse(value)),
   );
   register(channels.prompt, () => {
-    launcher.settings.window.hide();
-    return launcher.show("prompt");
+    throw Error(
+      "This jinav build is launcher-only. Assistant tasks are unavailable.",
+    );
   });
   register(channels.tryMenu, () => launcher.tryMenu());
   register(channels.tooltip, (value) => {

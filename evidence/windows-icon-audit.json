@@ -1,0 +1,67 @@
+{
+  "recordedAtUTC": "2026-12-04T12:52:16.571Z",
+  "desktopInput": false,
+  "applicationsLaunched": false,
+  "rawIdentities": 184,
+  "installedApps": 145,
+  "aliasesChecked": 176,
+  "iconsExtracted": 145,
+  "genericReferenceIcons": 1,
+  "genericFallbacks": 14,
+  "unavailableNativeIcons": 0,
+  "recentSourceFailures": 0,
+  "commonApps": [
+    {
+      "name": "Access",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Excel",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Google Chrome",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Microsoft Edge",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Microsoft Teams",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "notepad",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Notepad",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Notepad",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Outlook",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Paint",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "PowerPoint",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Visual Studio Code",
+      "status": "icon-extracted"
+    },
+    {
+      "name": "Word",
+      "status": "icon-extracted"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 // Defines bounded radial spacing with non-overlapping 44-pixel circular targets.
 export const MIN_WHEEL_RADIUS = 58;
 export const MAX_WHEEL_RADIUS = 110;
-export const DEFAULT_WHEEL_RADIUS = 60;
+// Comfortable spacing leaves room around icons and their outward labels.
+export const DEFAULT_WHEEL_RADIUS = 80;
 export const WHEEL_TARGET_SIZE = 44;
 export const WHEEL_SIZE = DEFAULT_WHEEL_RADIUS * 2 + WHEEL_TARGET_SIZE;
 export const WHEEL_PAGE_SIZE = 6;

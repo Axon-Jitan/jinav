@@ -20,6 +20,9 @@ function Read-MsiRows([string]$Query,[int]$Columns){
 }
 $taskProperties=@{}
 Read-MsiRows 'SELECT `Property`, `Value` FROM `Property`' 2 | ForEach-Object {$taskProperties[$_[0]]=$_[1]}
+if($taskProperties.ProductName -ne 'jinav'){throw 'Installer product name must be jinav.'}
+$taskShortcutNames=@(Read-MsiRows 'SELECT `Name` FROM `Shortcut`' 1 | ForEach-Object {$_[0]})
+if($taskShortcutNames | Where-Object {$_ -match '(?i)team[ -]?test'}){throw 'Installer shortcuts must not contain team-test branding.'}
 if($taskProperties.ALLUSERS){throw 'MSI must not set ALLUSERS.'}
 if($taskProperties.MSIINSTALLPERUSER -ne '1'){throw 'Missing current-user install context.'}
 if($taskProperties.WIXUI_INSTALLDIR -ne 'APPLICATIONROOTDIRECTORY'){throw 'Folder selection is not bound to the app directory.'}
@@ -36,7 +39,7 @@ if($taskActions | Where-Object {$_[0] -match 'RemoveFoldersEx'}){throw 'Custom l
 $taskSummary=$taskDatabase.SummaryInformation(0)
 $taskWordCount=$taskSummary.GetType().InvokeMember('Property','GetProperty',$null,$taskSummary,@(15))
 if(($taskWordCount -band 8) -eq 0){throw 'MSI is not marked for limited-user installation.'}
-[pscustomobject]@{ProductCode=$taskProperties.ProductCode;Version=$taskProperties.ProductVersion;PerUser=$true;LimitedPrivileges=$true;DefaultDirectory='LocalAppData/Programs/jinav';ChangeFolder=$true} | ConvertTo-Json -Compress
+[pscustomobject]@{ProductName=$taskProperties.ProductName;ProductCode=$taskProperties.ProductCode;Version=$taskProperties.ProductVersion;ShortcutNames=$taskShortcutNames;PerUser=$true;LimitedPrivileges=$true;DefaultDirectory='LocalAppData/Programs/jinav';ChangeFolder=$true} | ConvertTo-Json -Compress
 [void][Runtime.InteropServices.Marshal]::ReleaseComObject($taskSummary)
 [void][Runtime.InteropServices.Marshal]::ReleaseComObject($taskDatabase)
 [void][Runtime.InteropServices.Marshal]::ReleaseComObject($taskInstaller)

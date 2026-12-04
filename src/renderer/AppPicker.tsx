@@ -1,9 +1,10 @@
-// Presents installed-app selection without exposing OS implementation details.
-import { useEffect, useRef } from "react";
+// Searchable, staged native app choices with independent close and recovery controls.
+import { useLayoutEffect, useRef, useState } from "react";
 import type { AppEntry } from "../shared/config";
 import { strings as s } from "./strings";
 import { useAppPicker } from "./useAppPicker";
 import { appDisplayName } from "../shared/appDisplayName";
+import { CloseIcon } from "./CloseIcon";
 export function AppPicker({
   selected,
   purpose = "launcher",
@@ -18,11 +19,59 @@ export function AppPicker({
   onError: (message: string) => void;
 }) {
   const state = useAppPicker(selected, onError);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const search = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
+  const dialog = useRef<HTMLDialogElement>(null),
+    search = useRef<HTMLInputElement>(null);
+  const closed = useRef(false),
+    committing = useRef(false);
+  const [saveError, setSaveError] = useState("");
+  const close = () => {
+    if (closed.current) return;
+    closed.current = true;
+    onClose();
+  };
+  useLayoutEffect(() => {
+    closed.current = false;
+    const previous = document.activeElement,
+      current = dialog.current;
+    current?.showModal();
+    return () => {
+      closed.current = true;
+      current?.close();
+      if (
+        previous instanceof HTMLElement &&
+        previous.isConnected &&
+        !current?.contains(previous)
+      )
+        previous.focus();
+    };
   }, []);
+  const save = async () => {
+    if (committing.current || !state.changed) return;
+    committing.current = true;
+    state.setSaving(true);
+    setSaveError("");
+    try {
+      const ok = await onConfirm(state.staged);
+      if (closed.current) return;
+      if (ok) close();
+      else
+        setSaveError(
+          "Your selection could not be saved. Try again or refresh the app list.",
+        );
+    } catch (reason) {
+      if (!closed.current)
+        setSaveError(
+          reason instanceof Error
+            ? reason.message
+            : "Your selection could not be saved. Please try again.",
+        );
+    } finally {
+      if (!closed.current) {
+        committing.current = false;
+        state.setSaving(false);
+      }
+    }
+  };
   return (
     <dialog
       ref={dialog}
@@ -32,18 +81,21 @@ export function AppPicker({
       onCancel={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!state.saving) onClose();
+        close();
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
-          if (!state.saving) onClose();
+          close();
         }
       }}
     >
       <header className="picker-header">
         <div>
+          <p className="picker-eyebrow">
+            {purpose === "launcher" ? "Make it yours" : "Application access"}
+          </p>
           <h2 id="picker-title">
             {purpose === "launcher" ? s.pickerTitle : s.allowedApps}
           </h2>
@@ -52,16 +104,28 @@ export function AppPicker({
           </p>
         </div>
         <button
+          type="button"
           className="picker-close"
           aria-label={s.close}
-          disabled={state.saving}
-          onClick={onClose}
+          title={s.close}
+          onClick={close}
         >
-          ×
+          <CloseIcon />
         </button>
       </header>
       <div className="picker-search">
-        <span aria-hidden="true">⌕</span>
+        <svg
+          viewBox="0 0 20 20"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m13 13 4 4" strokeLinecap="round" />
+        </svg>
         <input
           ref={search}
           autoFocus
@@ -72,58 +136,116 @@ export function AppPicker({
         />
         {state.query && (
           <button
+            type="button"
             aria-label={s.clearSearch}
             onClick={() => {
               state.setQuery("");
               search.current?.focus();
             }}
           >
-            ×
+            <CloseIcon />
           </button>
         )}
       </div>
-      <div className="picker-selection" aria-label={s.selectedApps}>
+      <section className="picker-selection" aria-label={s.selectedApps}>
         {state.staged.length === 0 ? (
-          <span className="hint">{s.pickerSelectHint}</span>
+          <span className="hint">
+            Select an app below to add it to your wheel.
+          </span>
         ) : (
           state.staged.map((entry) => (
             <button
+              type="button"
               className="picker-chip"
               key={entry.id}
               disabled={state.saving}
               aria-label={`${s.remove} ${appDisplayName(entry.name)}`}
               onClick={() => state.toggle(entry)}
             >
-              {entry.icon && <img src={entry.icon} alt="" />}
-              <span>{appDisplayName(entry.name)}</span>
-              <span aria-hidden="true">×</span>
+              {entry.icon ? (
+                <img src={entry.icon} alt="" />
+              ) : (
+                <span className="chip-initial" aria-hidden="true">
+                  {entry.name.slice(0, 1)}
+                </span>
+              )}
+              <span className="chip-name">{appDisplayName(entry.name)}</span>
+              <CloseIcon />
             </button>
           ))
         )}
-      </div>
+      </section>
       <div className="picker-list-heading">
-        <button
-          className="text-button"
-          disabled={state.loading || state.saving || !state.entries.length}
-          onClick={state.selectShown}
-        >
-          {state.allShownSelected ? s.deselectShown : s.selectShown}
-        </button>
-        <span>
-          {state.query.trim()
-            ? s.searchResults
-            : state.showUtilities
-              ? s.allInstalledApps
-              : s.installedApps}
-        </span>
-        <span>{state.entries.length}</span>
+        <div>
+          <span>
+            {state.query.trim()
+              ? s.searchResults
+              : state.showUtilities
+                ? s.allInstalledApps
+                : s.installedApps}
+          </span>
+          {!state.loading && (
+            <span className="picker-count">{state.entries.length}</span>
+          )}
+        </div>
+        <div className="picker-list-actions">
+          <button
+            type="button"
+            className="text-button"
+            aria-label="Refresh apps"
+            disabled={state.refreshing || state.saving}
+            onClick={state.refresh}
+          >
+            {state.refreshing ? "Refreshing..." : "Refresh"}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            disabled={state.loading || state.saving || !state.entries.length}
+            onClick={state.selectShown}
+          >
+            {state.allShownSelected ? s.deselectShown : s.selectShown}
+          </button>
+        </div>
       </div>
       <div className="picker-list" aria-busy={state.loading}>
+        {state.error && (
+          <div className="picker-feedback" role="alert">
+            <strong>Could not refresh apps</strong>
+            <p>{state.error}</p>
+            <button
+              type="button"
+              onClick={state.refresh}
+              disabled={state.refreshing}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+        {saveError && (
+          <div className="picker-feedback" role="alert">
+            {saveError}
+          </div>
+        )}
         {state.loading ? (
-          <p className="picker-empty hint">{s.findingApps}</p>
+          <div className="picker-loading">
+            <p role="status">{s.findingApps}</p>
+            <p className="hint">
+              You can browse for an app or close this window while we look.
+            </p>
+            <div className="picker-skeleton" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i}>
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ))}
+            </div>
+          </div>
         ) : (
           state.entries.map((entry) => {
-            const checked = state.staged.some((app) => app.id === entry.id);
+            const checked = state.isSelected(entry);
             return (
               <label
                 key={entry.id}
@@ -136,7 +258,9 @@ export function AppPicker({
                     entry.name.slice(0, 1)
                   )}
                 </span>
-                <span>{entry.name}</span>
+                <span className="picker-app-name" title={entry.name}>
+                  {entry.name}
+                </span>
                 <input
                   aria-label={entry.name}
                   type="checkbox"
@@ -148,7 +272,7 @@ export function AppPicker({
             );
           })
         )}
-        {!state.loading && state.entries.length === 0 && (
+        {!state.loading && !state.error && state.entries.length === 0 && (
           <div className="picker-empty">
             <strong>{s.noResults}</strong>
             <p className="hint">{s.pickerEmptyHint}</p>
@@ -159,6 +283,7 @@ export function AppPicker({
         {!state.query.trim() &&
           (state.hiddenCount > 0 || state.showUtilities) && (
             <button
+              type="button"
               className="text-button"
               onClick={() => state.setShowUtilities(!state.showUtilities)}
             >
@@ -166,30 +291,35 @@ export function AppPicker({
             </button>
           )}
         <button
-          className="text-button"
-          disabled={state.saving}
+          type="button"
+          className="text-button picker-browse"
+          disabled={state.saving || state.manualBusy}
           onClick={() => void state.manual()}
         >
-          {s.manualFile}
+          {state.manualBusy ? "Opening file picker..." : s.manualFile}
         </button>
       </div>
       <footer>
-        <span className="hint" role="status">
-          {state.staged.length} {s.selected}
-        </span>
-        <button disabled={state.saving} onClick={onClose}>
-          {s.cancel}
+        <div className="picker-footer-info" role="status">
+          <strong>
+            {state.staged.length} {s.selected}
+          </strong>
+          <span>
+            {state.saving
+              ? "Saving your selection. You can close this window."
+              : purpose === "launcher"
+                ? "Extra apps appear on more wheel pages."
+                : "Changes apply when you save."}
+          </span>
+        </div>
+        <button type="button" onClick={close}>
+          {state.saving ? s.close : s.cancel}
         </button>
         <button
+          type="button"
           className="primary"
           disabled={state.saving || !state.changed}
-          onClick={() => {
-            state.setSaving(true);
-            void onConfirm(state.staged).then((ok) => {
-              if (ok) onClose();
-              else state.setSaving(false);
-            });
-          }}
+          onClick={() => void save()}
         >
           {state.saving
             ? s.savingApps

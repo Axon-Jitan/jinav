@@ -5,6 +5,7 @@ import {
   type Bridge,
   type SettingsPage,
   type TooltipContent,
+  type AppearancePreferences,
 } from "../shared/bridge";
 import type { TaskState } from "../shared/task";
 // Preserve the initial label payload if React subscribes after did-finish-load.
@@ -16,7 +17,7 @@ ipcRenderer.on(channels.tooltipText, (_event, content: TooltipContent) => {
 });
 const bridge: Bridge = {
   bootstrap: () => ipcRenderer.invoke(channels.bootstrap),
-  discover: () => ipcRenderer.invoke(channels.discover),
+  discover: (refresh) => ipcRenderer.invoke(channels.discover, refresh),
   manualApp: () => ipcRenderer.invoke(channels.manualApp),
   saveConfig: (config) => ipcRenderer.invoke(channels.saveConfig, config),
   shortcutCapture: (enabled) =>
@@ -44,6 +45,23 @@ const bridge: Bridge = {
   prompt: () => ipcRenderer.invoke(channels.prompt),
   tryMenu: () => ipcRenderer.invoke(channels.tryMenu),
   wheelApps: () => ipcRenderer.invoke(channels.wheelApps),
+  onWheelChanged: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on(channels.wheelChanged, listener);
+    return () => {
+      ipcRenderer.removeListener(channels.wheelChanged, listener);
+    };
+  },
+  onAppearanceChanged: (callback) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      appearance: AppearancePreferences,
+    ) => callback(appearance);
+    ipcRenderer.on(channels.appearanceChanged, listener);
+    return () => {
+      ipcRenderer.removeListener(channels.appearanceChanged, listener);
+    };
+  },
   clearAppHistory: () => ipcRenderer.invoke(channels.clearAppHistory),
   pauseTask: (paused) => ipcRenderer.invoke(channels.pauseTask, paused),
   tooltip: (id, page = 0) => ipcRenderer.invoke(channels.tooltip, { id, page }),

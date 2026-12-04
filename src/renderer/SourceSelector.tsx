@@ -1,5 +1,5 @@
 // Provides the approved four source modes with accessible descriptions.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Config } from "../shared/config";
 import { strings as s } from "./strings";
 export function SourceSelector({
@@ -15,6 +15,14 @@ export function SourceSelector({
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const modes = Object.keys(s.sourceNames) as Config["appSource"][];
+  useLayoutEffect(() => {
+    if (open)
+      root.current
+        ?.querySelector<HTMLButtonElement>(
+          '[role="option"][aria-selected="true"]',
+        )
+        ?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent) => {
@@ -59,6 +67,7 @@ export function SourceSelector({
       }}
     >
       <button
+        type="button"
         ref={trigger}
         className="source-trigger"
         role="combobox"
@@ -75,6 +84,7 @@ export function SourceSelector({
         <div id="app-source-options" role="listbox" aria-label={s.showOnWheel}>
           {modes.map((mode) => (
             <button
+              type="button"
               key={mode}
               role="option"
               aria-selected={mode === value}

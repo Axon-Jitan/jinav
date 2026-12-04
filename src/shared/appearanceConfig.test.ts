@@ -1,6 +1,21 @@
 // Verifies visual preferences validate safely for new and existing profiles.
 import { expect, it } from "vitest";
 import { configSchema, defaultConfig } from "./config";
+it("defaults older profiles to six recent places and validates the configurable size", () => {
+  expect(
+    configSchema.parse({ ...defaultConfig, recentWheelSize: undefined })
+      .recentWheelSize,
+  ).toBe(6);
+  for (const size of [0, -1, 25, 3.5, "6"])
+    expect(
+      configSchema.safeParse({ ...defaultConfig, recentWheelSize: size })
+        .success,
+    ).toBe(false);
+  expect(
+    configSchema.parse({ ...defaultConfig, recentWheelSize: 12 })
+      .recentWheelSize,
+  ).toBe(12);
+});
 it("defaults to hold-to-open but preserves an explicitly saved activation preference", () => {
   expect(defaultConfig.activationStyle).toBe("hold");
   expect(

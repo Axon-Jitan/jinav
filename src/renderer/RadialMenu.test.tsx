@@ -18,7 +18,7 @@ it("shows every caption without hover and retains an accessible name for iconles
       ask={() => {}}
     />,
   );
-  expect(html.match(/class="wheel-label"/g)).toHaveLength(3);
+  expect(html.match(/class="wheel-label"/g)).toHaveLength(2);
   expect(html).toContain('aria-label="SAP"');
   expect(html).toContain('class="app-fallback"');
   expect(html).toContain("rotate(");
@@ -35,4 +35,17 @@ it("keeps hover and hidden settings free of permanent labels", () => {
     );
     expect(html).not.toContain('class="wheel-label"');
   }
+});
+
+it("never renders the retired assistant slot even with an older saved flag", () => {
+  const html = renderToStaticMarkup(
+    <RadialMenu
+      preview
+      config={{ ...defaultConfig, showAsk: true }}
+      launch={() => {}}
+      ask={() => {}}
+    />,
+  );
+  expect(html).not.toContain('aria-label="Ask jinav"');
+  expect(html).toContain('aria-label="Settings"');
 });

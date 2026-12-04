@@ -5,12 +5,13 @@ import type { SettingsState } from "./useSettings";
 import { AppPicker } from "./AppPicker";
 import { RadialMenu } from "./RadialMenu";
 import { SettingRow } from "./SettingRow";
-import { Toggle } from "./Toggle";
 import { strings as s } from "./strings";
 import { SourceSelector } from "./SourceSelector";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { readableLabelTilt } from "../shared/wheelLabels";
 import { RadiusControl } from "./RadiusControl";
 import { AppearanceSettings } from "./AppearanceSettings";
+import { sameApplication, includeApp } from "../shared/appSelection";
 export function MenuSettings({
   state,
   appearance = false,
@@ -23,9 +24,34 @@ export function MenuSettings({
   const [picker, setPicker] = useState(false);
   const [derived, setDerived] = useState<AppEntry[]>([]);
   const [dragged, setDragged] = useState<number>();
+  const appActionsRoot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      for (const menu of appActionsRoot.current?.querySelectorAll<HTMLDetailsElement>(
+        ".app-actions[open]",
+      ) ?? [])
+        if (!menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   const [clear, setClear] = useState(false);
   const [radius, setRadius] = useState(c.menuRadius);
   const radiusSaving = useRef(false);
+  const [angle, setAngle] = useState(readableLabelTilt(c.labelAngle));
+  const angleSaving = useRef(false);
+  const saveAngle = (value: number) => {
+    if (angleSaving.current || value === c.labelAngle || state.busy) return;
+    angleSaving.current = true;
+    void state
+      .update({ labelAngle: value })
+      .then((ok) => {
+        if (!ok) setAngle(readableLabelTilt(c.labelAngle));
+      })
+      .finally(() => {
+        angleSaving.current = false;
+      });
+  };
   const commitRadius = () => {
     if (radiusSaving.current || radius === c.menuRadius || state.busy) return;
     radiusSaving.current = true;
@@ -40,34 +66,62 @@ export function MenuSettings({
   };
   useEffect(() => {
     let alive = true;
-    void window.jinav.wheelApps().then((r) => {
-      if (alive && r.ok) setDerived(r.value);
-      else if (!r.ok) onError(r.error);
-    });
+    let revision = 0;
+    const refresh = () => {
+      const request = ++revision;
+      void window.jinav
+        .wheelApps()
+        .then((r) => {
+          if (!alive || request !== revision) return;
+          if (r.ok) setDerived(r.value);
+          else onError(r.error);
+        })
+        .catch(() => {
+          if (alive && request === revision)
+            onError(
+              "The app list could not be refreshed. Open Settings again to retry.",
+            );
+        });
+    };
+    refresh();
+    const off = window.jinav.onWheelChanged(refresh);
     return () => {
       alive = false;
+      off();
     };
   }, [c, onError]);
   const selectedApps = c.apps.map((entry) => ({
     ...entry,
     icon:
-      (
-        derived.find((candidate) => candidate.id === entry.id) ??
-        derived.find(
-          (candidate) =>
-            entry.path &&
-            candidate.path.toLowerCase() === entry.path.toLowerCase(),
-        )
-      )?.icon ?? entry.icon,
+      derived.find((candidate) => sameApplication(candidate, entry))?.icon ??
+      entry.icon,
   }));
   const entries = c.appSource === "selected" ? selectedApps : derived;
   const hybrid = c.appSource === "pinned-recent";
+  const uniquePins = c.apps.reduce<AppEntry[]>(
+    (current, entry) => includeApp(current, entry),
+    [],
+  ).length;
   const editable = c.appSource === "selected" || hybrid;
   const listedEntries = editable ? selectedApps : entries;
   const recentEntries = hybrid
-    ? entries.filter((entry) => !c.apps.some((pin) => pin.id === entry.id))
+    ? entries.filter(
+        (entry) => !c.apps.some((pin) => sameApplication(pin, entry)),
+      )
     : [];
   const reorder = (from: number, to: number) => {
+    if (
+      !editable ||
+      state.busy ||
+      from === to ||
+      !Number.isInteger(from) ||
+      !Number.isInteger(to) ||
+      from < 0 ||
+      to < 0 ||
+      from >= c.apps.length ||
+      to >= c.apps.length
+    )
+      return;
     const apps = [...c.apps];
     const entry = apps.splice(from, 1)[0];
     if (entry) {
@@ -86,8 +140,28 @@ export function MenuSettings({
           />
         </SettingRow>
       )}
-      <div className="menu-columns">
-        <div className="menu-controls">
+      {!appearance && ["recent", "pinned-recent"].includes(c.appSource) && (
+        <SettingRow title={s.recentWheelSize} hint={s.recentWheelSizeHint}>
+          <select
+            aria-label={s.recentWheelSize}
+            value={c.recentWheelSize}
+            disabled={state.busy}
+            onChange={(e) =>
+              void state.update({ recentWheelSize: Number(e.target.value) })
+            }
+          >
+            {Array.from({ length: 24 }, (_, index) => index + 1).map(
+              (count) => (
+                <option key={count} value={count}>
+                  {count} {count === 1 ? "app" : "apps"}
+                </option>
+              ),
+            )}
+          </select>
+        </SettingRow>
+      )}
+      <div className={`menu-columns ${appearance ? "appearance-columns" : ""}`}>
+        <div className="menu-controls" ref={appActionsRoot}>
           {appearance ? (
             <>
               <h2 className="section-label">{s.menu}</h2>
@@ -97,9 +171,21 @@ export function MenuSettings({
                 onChange={setRadius}
                 onCommit={commitRadius}
               />
-              <AppearanceSettings state={state} />
+              <AppearanceSettings
+                state={state}
+                angle={angle}
+                onAngleChange={setAngle}
+                onAngleCommit={() => saveAngle(angle)}
+                onAngleReset={() => {
+                  setAngle(0);
+                  saveAngle(0);
+                }}
+              />
               <h2 className="section-label">{s.feel}</h2>
-              <SettingRow title={s.animation}>
+              <SettingRow
+                title={s.animation}
+                hint="System follows your computer's motion preference. Reduced turns off fades and color transitions."
+              >
                 <select
                   aria-label={s.animation}
                   disabled={state.busy}
@@ -140,7 +226,11 @@ export function MenuSettings({
                     key={entry.id}
                     draggable={editable && !state.busy}
                     onDragStart={() => setDragged(index)}
-                    onDragOver={(e) => e.preventDefault()}
+                    onDragEnd={() => setDragged(undefined)}
+                    onDragOver={(e) => {
+                      if (editable && !state.busy && dragged !== undefined)
+                        e.preventDefault();
+                    }}
                     onDrop={(e) => {
                       e.preventDefault();
                       if (dragged !== undefined) reorder(dragged, index);
@@ -157,7 +247,27 @@ export function MenuSettings({
                     </span>
                     <span className="app-name">{entry.name}</span>
                     {editable && (
-                      <details className="app-actions">
+                      <details
+                        className="app-actions"
+                        name="jinav-app-actions"
+                        onClick={(event) => {
+                          if ((event.target as HTMLElement).closest("button"))
+                            event.currentTarget.open = false;
+                        }}
+                        onKeyDown={(event) => {
+                          if (
+                            event.key === "Escape" &&
+                            event.currentTarget.open
+                          ) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            event.currentTarget.open = false;
+                            event.currentTarget
+                              .querySelector("summary")
+                              ?.focus();
+                          }
+                        }}
+                      >
                         <summary aria-label={`${s.change} ${entry.name}`}>
                           ⋯
                         </summary>
@@ -191,9 +301,33 @@ export function MenuSettings({
                 ))}
               </ol>
               {!listedEntries.length && (
-                <p className="hint">
-                  {c.appSource === "running" ? s.noRunning : s.none}
-                </p>
+                <div className="settings-empty">
+                  <h3>
+                    {editable
+                      ? hybrid
+                        ? "Keep your essentials close"
+                        : "Make room for your favourites"
+                      : "Your apps will appear here"}
+                  </h3>
+                  <p className="hint">
+                    {c.appSource === "running"
+                      ? s.noRunning
+                      : c.appSource === "recent"
+                        ? s.noRecentApps
+                        : editable
+                          ? "Choose an installed app to get started. You can change the order any time."
+                          : s.none}
+                  </p>
+                  {editable && (
+                    <button
+                      className="primary"
+                      disabled={state.busy}
+                      onClick={() => setPicker(true)}
+                    >
+                      {hybrid ? s.pinApp : s.addApp}
+                    </button>
+                  )}
+                </div>
               )}
               {hybrid && (
                 <section className="dynamic-apps">
@@ -212,7 +346,9 @@ export function MenuSettings({
                         <button
                           disabled={state.busy}
                           onClick={() =>
-                            void state.update({ apps: [...c.apps, entry] })
+                            void state.update({
+                              apps: includeApp(c.apps, entry),
+                            })
                           }
                         >
                           {s.pinApp}
@@ -221,7 +357,11 @@ export function MenuSettings({
                     ))}
                   </ol>
                   {!recentEntries.length && (
-                    <p className="hint">{s.noRecentApps}</p>
+                    <p className="hint">
+                      {uniquePins >= c.recentWheelSize
+                        ? s.noRecentSpace
+                        : s.noRecentApps}
+                    </p>
                   )}
                 </section>
               )}
@@ -240,42 +380,36 @@ export function MenuSettings({
             </>
           )}
         </div>
-        <aside className="preview-card">
-          <span>{s.preview}</span>
-          <RadialMenu
-            config={c}
-            apps={entries}
-            preview
-            radius={appearance ? radius : c.menuRadius}
-            launch={() => {}}
-            ask={() => {}}
-          />
-          <small>{entries.length > 6 ? s.wheelPagesHint : s.compact}</small>
-          <button
-            onClick={() =>
-              void window.jinav.tryMenu().then((result) => {
-                if (!result.ok) onError(result.error);
-              })
-            }
-          >
-            {s.tryMenu}
-          </button>
-          <p className="hint">{s.tryMenuHint}</p>
+        <aside className="preview-card" aria-label="Menu preview">
+          <div className="preview-heading">
+            <span>{s.preview}</span>
+            <span className="preview-badge">Live</span>
+          </div>
+          <div className="preview-stage">
+            <RadialMenu
+              config={appearance ? { ...c, labelAngle: angle } : c}
+              apps={entries}
+              preview
+              radius={appearance ? radius : c.menuRadius}
+              launch={() => {}}
+              ask={() => {}}
+            />
+          </div>
+          <div className="preview-footer">
+            <small>{entries.length > 6 ? s.wheelPagesHint : s.compact}</small>
+            <button
+              onClick={() =>
+                void window.jinav.tryMenu().then((result) => {
+                  if (!result.ok) onError(result.error);
+                })
+              }
+            >
+              {s.tryMenu}
+            </button>
+            <p className="hint">{s.tryMenuHint}</p>
+          </div>
         </aside>
       </div>
-      {!appearance && (
-        <>
-          <SettingRow title={s.showAsk} hint={s.showAskHint}>
-            <Toggle
-              label={s.showAsk}
-              disabled={state.busy}
-              value={c.showAsk}
-              onChange={(value) => void state.update({ showAsk: value })}
-            />
-          </SettingRow>
-          <p className="hint utility-note">{s.utilityNote}</p>
-        </>
-      )}
       {picker && (
         <AppPicker
           selected={selectedApps}

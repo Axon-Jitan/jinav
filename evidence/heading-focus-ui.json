@@ -1,0 +1,90 @@
+{
+  "environment": "Headless Chromium; production renderer + host validation + real disposable ConfigStore; OS/model boundaries simulated",
+  "browserVersion": "158.0.8127.89",
+  "host": {
+    "platform": "win32",
+    "architecture": "x64",
+    "release": "10.0.26200"
+  },
+  "nativeBoundaries": "Simulated. This command does not verify native desktop or real model end-to-end behaviour.",
+  "reports": [
+    {
+      "name": "First visit, welcome completion and real settings reload",
+      "result": "passed",
+      "durationMs": 1454
+    },
+    {
+      "name": "Every guide topic, quick-start link and keyboard disclosure",
+      "result": "passed",
+      "durationMs": 1023
+    },
+    {
+      "name": "Page headings stay unmarked while keyboard controls retain focus rings",
+      "result": "passed",
+      "durationMs": 486
+    },
+    {
+      "name": "Activation modes, startup toggles and shortcut record/type/cancel/conflict",
+      "result": "passed",
+      "durationMs": 1533
+    },
+    {
+      "name": "App picker search, clear, select-all, utilities, chips, browse, save and cancel",
+      "result": "passed",
+      "durationMs": 985
+    },
+    {
+      "name": "App ordering, removal, source modes, pins, recent limits and history confirmation",
+      "result": "passed",
+      "durationMs": 2025
+    },
+    {
+      "name": "Every appearance choice, angle/radius changes, reset and persisted theme",
+      "result": "passed",
+      "durationMs": 3062
+    },
+    {
+      "name": "Failure feedback, retained settings and retry",
+      "result": "passed",
+      "durationMs": 301
+    },
+    {
+      "name": "Window control routing, preview isolation and explicit menu launch",
+      "result": "passed",
+      "durationMs": 424
+    },
+    {
+      "name": "Responsive guide/settings layouts, dark mode and high contrast",
+      "result": "passed",
+      "durationMs": 861
+    },
+    {
+      "name": "Keyboard shortcut recording and invalid candidate",
+      "result": "passed",
+      "durationMs": 409
+    },
+    {
+      "name": "Extra app pages, app-action dismissal, pin picker and unpin",
+      "result": "passed",
+      "durationMs": 853
+    },
+    {
+      "name": "Launcher-only UI and retired assistant entry points",
+      "result": "passed",
+      "durationMs": 298
+    },
+    {
+      "name": "Readable captions at different angles and compact/spacious radii",
+      "result": "passed",
+      "durationMs": 5148
+    }
+  ],
+  "pageErrors": [],
+  "passed": 14,
+  "total": 14,
+  "recordedAtUTC": "2026-12-04T12:07:34.241Z",
+  "packagedCompiledFilesVerified": 17,
+  "packagedAsarSHA256": "2f3c66475793d69465557bdb37f69d1f19c510bc2db26405451f60261c362168",
+  "msiSHA256": "2a7f0d1ff46f829e5d08b0c71680a041d103f48ce57808ff539a66bf13941c4c",
+  "releaseZip": "out/release/jinav-0.0.2.zip"
+}

@@ -8,6 +8,16 @@ import {
   DEFAULT_WHEEL_RADIUS,
 } from "./wheelGeometry";
 import { configSchema, defaultConfig } from "./config";
+it("gives a five-icon wheel comfortable clear space between its targets", () => {
+  const layout = wheelGeometry(undefined, 5);
+  for (const [index, point] of layout.positions.entries()) {
+    const next = layout.positions[(index + 1) % 5];
+    if (!next) throw Error("Missing neighbour");
+    expect(
+      Math.hypot(point[0] - next[0], point[1] - next[1]) - WHEEL_TARGET_SIZE,
+    ).toBeGreaterThanOrEqual(48);
+  }
+});
 it("keeps partial circles within bounds with 44-pixel targets and a neutral centre", () => {
   for (const radius of [
     MIN_WHEEL_RADIUS,
@@ -57,7 +67,7 @@ it("keeps eight 44-pixel targets separate at every supported radius", () => {
     }
   }
 });
-it("migrates existing profiles without changing their radius and rejects unsafe settings", () => {
+it("defaults a missing radius and rejects unsafe settings", () => {
   const old: Record<string, unknown> = { ...defaultConfig };
   delete old.menuRadius;
   expect(configSchema.parse(old).menuRadius).toBe(DEFAULT_WHEEL_RADIUS);

@@ -10,6 +10,7 @@ export class UsageTracker {
     private readonly catalogue: AppCatalogue,
     private readonly usage: UsageStore,
     private readonly started = Date.now(),
+    private readonly onChanged: () => void = () => {},
   ) {}
   async accept(event: DesktopEvent) {
     if (event.kind !== "window") return;
@@ -30,8 +31,12 @@ export class UsageTracker {
     const launched =
       isNew &&
       processStarted >= this.started &&
-      ["recent", "frequent"].includes(this.store.config.appSource);
-    if (launched || event.activated)
+      ["recent", "frequent", "pinned-recent"].includes(
+        this.store.config.appSource,
+      );
+    if (launched || event.activated) {
       await this.usage.record(entry.id, launched, Date.now(), event.activated);
+      this.onChanged();
+    }
   }
 }

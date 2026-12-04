@@ -1,0 +1,128 @@
+{
+  "environment": "Headless Chromium; production renderer + host validation + real disposable ConfigStore; OS/model boundaries simulated",
+  "browserVersion": "158.0.8127.89",
+  "host": {
+    "platform": "win32",
+    "architecture": "x64",
+    "release": "10.0.26200"
+  },
+  "nativeBoundaries": "Simulated. This command does not verify native desktop or real model end-to-end behaviour.",
+  "reports": [
+    {
+      "name": "First visit, welcome completion and real settings reload",
+      "result": "passed",
+      "durationMs": 1382
+    },
+    {
+      "name": "Every guide topic, quick-start link and keyboard disclosure",
+      "result": "passed",
+      "durationMs": 819
+    },
+    {
+      "name": "Page headings stay unmarked while keyboard controls retain focus rings",
+      "result": "passed",
+      "durationMs": 415
+    },
+    {
+      "name": "Activation modes, startup toggles and shortcut record/type/cancel/conflict",
+      "result": "passed",
+      "durationMs": 1523
+    },
+    {
+      "name": "App picker search, clear, select-all, utilities, chips, browse, save and cancel",
+      "result": "passed",
+      "durationMs": 1026
+    },
+    {
+      "name": "Close/search/chip controls stay outside native drag regions",
+      "result": "passed",
+      "durationMs": 381
+    },
+    {
+      "name": "Loading is dismissible and late discovery cannot close a new picker",
+      "result": "passed",
+      "durationMs": 373
+    },
+    {
+      "name": "Cached apps stay usable during refresh and discovery failures recover",
+      "result": "passed",
+      "durationMs": 447
+    },
+    {
+      "name": "Save failure remains recoverable and close works while saving",
+      "result": "passed",
+      "durationMs": 669
+    },
+    {
+      "name": "Picker fits small windows and follows light/dark palettes",
+      "result": "passed",
+      "durationMs": 801
+    },
+    {
+      "name": "Window command failures are visible and controls can retry",
+      "result": "passed",
+      "durationMs": 307
+    },
+    {
+      "name": "App ordering, removal, source modes, pins, recent limits and history confirmation",
+      "result": "passed",
+      "durationMs": 2011
+    },
+    {
+      "name": "Every appearance choice, angle/radius changes, reset and persisted theme",
+      "result": "passed",
+      "durationMs": 3208
+    },
+    {
+      "name": "Failure feedback, retained settings and retry",
+      "result": "passed",
+      "durationMs": 400
+    },
+    {
+      "name": "Window control routing, preview isolation and explicit menu launch",
+      "result": "passed",
+      "durationMs": 544
+    },
+    {
+      "name": "Responsive guide/settings layouts, dark mode and high contrast",
+      "result": "passed",
+      "durationMs": 962
+    },
+    {
+      "name": "Keyboard shortcut recording and invalid candidate",
+      "result": "passed",
+      "durationMs": 457
+    },
+    {
+      "name": "Extra app pages, app-action dismissal, pin picker and unpin",
+      "result": "passed",
+      "durationMs": 883
+    },
+    {
+      "name": "Launcher-only UI and retired assistant entry points",
+      "result": "passed",
+      "durationMs": 321
+    },
+    {
+      "name": "Readable captions at different angles and compact/spacious radii",
+      "result": "passed",
+      "durationMs": 5505
+    }
+  ],
+  "pageErrors": [],
+  "passed": 20,
+  "total": 20,
+  "recordedDate": "2026-12-04",
+  "runtime": "Electron 45.3.3",
+  "packageVerification": {
+    "compiledFilesMatched": 17,
+    "asarSha256": "2d030329e605b228553b1ed685436d2aa99a51913711d259f792fbfe28820f77",
+    "msiSha256": "92b070b531a7a3d6aab1e369981eb3814ed6a87fde7cff7bff182088fb545bdd",
+    "zipEntries": [
+      "jinav-0.0.2.msi",
+      "jinav-0.0.2.msi.sha256"
+    ],
+    "unsigned": true
+  },
+  "nativeDesktopClicksVerified": false
+}

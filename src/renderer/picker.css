@@ -1,0 +1,327 @@
+/* Native drag hit regions ignore DOM overlap. Keep modal controls out of them. */
+button,
+button *,
+input,
+select,
+textarea,
+summary,
+a,
+dialog,
+dialog * {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+:root:has(dialog[open]) .settings-window-titlebar {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.settings-content .app-picker {
+  width: min(600px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--settings-border);
+  border-radius: 16px;
+  background: var(--settings-surface);
+  color: var(--settings-ink);
+  box-shadow:
+    0 24px 80px #00000026,
+    0 4px 12px #0000000a;
+}
+.app-picker[open] {
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+  height: min(640px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+}
+.app-picker::backdrop {
+  background: #10101038;
+}
+.app-picker .picker-header {
+  display: flex;
+  align-items: flex-start;
+  padding: 24px 24px 16px;
+  margin: 0;
+}
+.app-picker .picker-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin: 0 0 6px;
+}
+.app-picker .picker-header h2 {
+  font-size: 23px;
+  line-height: 1.4;
+  margin: 0 0 6px;
+  letter-spacing: -0.7px;
+}
+.app-picker .picker-header .hint {
+  max-width: 430px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.settings-content .app-picker .picker-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+.app-picker .picker-search {
+  margin: 0 24px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--settings-canvas);
+  color: var(--muted);
+}
+.app-picker .picker-search input {
+  font-size: 13px;
+  padding: 13px 0;
+  color: var(--settings-ink);
+  background: transparent;
+}
+.app-picker .picker-search button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.app-picker .picker-selection {
+  margin: 12px 24px;
+  min-height: 32px;
+  max-height: 86px;
+  scrollbar-width: thin;
+  gap: 6px;
+}
+.settings-content .app-picker button.picker-chip {
+  min-height: 32px;
+  max-width: 240px;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--settings-border);
+  border-radius: 7px;
+  background: var(--settings-canvas);
+  color: var(--settings-ink);
+  font-size: 11px;
+}
+.picker-chip svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.picker-chip .chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-chip .chip-initial {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.app-picker .picker-list-heading {
+  padding: 0 24px;
+  min-height: 40px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  gap: 12px;
+}
+.picker-list-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.picker-count {
+  font-size: 10px;
+  min-width: 20px;
+  text-align: center;
+  border: 1px solid var(--settings-border);
+  border-radius: 20px;
+  padding: 2px 6px;
+}
+.app-picker .picker-list-actions {
+  gap: 2px;
+}
+.settings-content .app-picker .picker-list-actions button {
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+.app-picker .picker-list {
+  margin: 0 12px;
+  padding: 0 8px 8px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.app-picker .picker-row {
+  min-height: 48px;
+  gap: 12px;
+  padding: 8px 10px;
+  margin-bottom: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.app-picker .picker-row:hover {
+  background: var(--settings-hover);
+}
+.app-picker .picker-row.is-selected {
+  background: var(--settings-canvas);
+  border-color: var(--settings-border);
+}
+.picker-row .picker-app-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-row .small-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--settings-canvas);
+  color: var(--muted);
+}
+.picker-row .small-icon img {
+  width: 24px;
+  height: 24px;
+}
+.app-picker .picker-secondary {
+  padding: 8px 24px 12px;
+  gap: 6px;
+  border-top: 1px solid var(--settings-border);
+}
+.settings-content .app-picker .picker-secondary button {
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+.app-picker .picker-browse {
+  margin-left: auto;
+}
+.app-picker .picker-empty {
+  padding: 32px 16px;
+}
+.picker-loading {
+  padding: 16px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.picker-loading .hint {
+  margin-top: 5px;
+  font-size: 11px;
+}
+.picker-skeleton {
+  margin-top: 18px;
+}
+.picker-skeleton > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+}
+.picker-skeleton span {
+  background: var(--settings-hover);
+  height: 8px;
+  width: 45%;
+  border-radius: 4px;
+}
+.picker-skeleton span:first-child {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+.picker-skeleton span:last-child {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+.picker-feedback {
+  padding: 14px;
+  margin: 8px 2px 12px;
+  border: 1px solid var(--settings-border);
+  border-radius: 9px;
+  background: var(--settings-canvas);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.picker-feedback strong {
+  font-weight: 600;
+}
+.picker-feedback p {
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+.app-picker footer {
+  margin: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--settings-border);
+  background: var(--settings-canvas);
+  gap: 10px;
+}
+.picker-footer-info {
+  margin-right: auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.picker-footer-info strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.picker-footer-info span {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.app-picker footer button {
+  min-width: 78px;
+}
+@media (max-width: 700px), (max-height: 560px) {
+  .app-picker .picker-header {
+    padding: 16px 20px 12px;
+  }
+  .app-picker .picker-header h2 {
+    font-size: 20px;
+  }
+  .app-picker .picker-eyebrow {
+    display: none;
+  }
+  .app-picker .picker-search {
+    margin: 0 20px;
+  }
+  .app-picker .picker-selection {
+    margin: 8px 20px;
+    max-height: 42px;
+  }
+  .app-picker .picker-secondary {
+    padding: 6px 16px;
+  }
+  .app-picker footer {
+    padding: 12px 20px;
+  }
+  .picker-footer-info span {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .app-picker .picker-row.is-selected {
+    border-color: Highlight;
+  }
+  .picker-skeleton {
+    display: none;
+  }
+}

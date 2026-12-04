@@ -44,7 +44,7 @@ export const strings = {
   manualFile: "Browse for another app…",
   pickerTitle: "Choose your apps",
   pickerDescription:
-    "Choose as many apps as you like. Extra apps appear on additional wheel pages.",
+    "Pick the apps you want on your wheel. You can change them anytime.",
   selectShown: "Select shown",
   deselectShown: "Deselect shown",
   nextApps: "Next apps",
@@ -74,16 +74,17 @@ export const strings = {
   showOnWheel: "Show on the wheel",
   sourceHint: "Choose which apps appear around your pointer.",
   sourceNames: {
-    "pinned-recent": "Pinned + recently opened",
+    "pinned-recent": "Pinned + recently used",
     selected: "Selected apps",
-    recent: "Recently opened",
+    recent: "Recently used",
     frequent: "Frequently used",
     running: "Currently open",
   },
   sourceDescriptions: {
-    "pinned-recent": "Your pinned apps first, followed by recently opened apps",
+    "pinned-recent":
+      "Your pinned apps first, followed by the apps you used most recently",
     selected: "Apps you choose, in your order",
-    recent: "Latest recorded application launches",
+    recent: "Apps most recently opened or brought forward",
     frequent: "Most launches in the last 30 days",
     running: "Only apps with visible running windows",
   },
@@ -103,14 +104,20 @@ export const strings = {
   compactIcons: "Compact (24 px)",
   noBackground: "None",
   hoverNames: "On hover / focus",
-  alwaysNames: "Always show · follow icon direction",
+  alwaysNames: "Always show",
   pinnedApps: "Pinned apps",
   pinnedHint:
-    "Always on the wheel, in your order. Recent apps fill the remaining positions; extra apps appear on the next page.",
+    "Your pins stay in your order. Recent apps fill the remaining places and replace the oldest unpinned entries automatically.",
+  recentWheelSize: "Recent wheel size",
+  recentWheelSizeHint:
+    "App places, including pins. Pins are never removed automatically. Settings is additional.",
+  noRecentSpace:
+    "Your pins fill this size. Unpin an app or increase the recent wheel size to add automatic entries.",
   pinApp: "Pin app",
   unpinApp: "Unpin",
-  dynamicApps: "Added from recently opened",
-  noRecentApps: "Open an app to start filling this section.",
+  dynamicApps: "Added from recent use",
+  noRecentApps:
+    "Open or switch to an app while jinav is running to start filling this section.",
   besideIcon: "Automatic · outside menu",
   monitorUnavailable:
     "Input monitoring unavailable; tasks require this permission or an explicit opt-out.",
@@ -130,6 +137,11 @@ export const strings = {
   openMenu: "Open menu",
   change: "Change",
   activationStyle: "Activation style",
+  activationHelpToggle: "Press once to open the menu. Press again to close it.",
+  activationHelpOpen:
+    "Press once, then release the keys. The menu stays open until you choose an app, press Esc, or click outside.",
+  activationHelpHold:
+    "Keep the shortcut keys held down while you click an app. Release the keys to close the menu.",
   holdStyle: "Hold to open",
   holdHint:
     "Hold your shortcut to show the menu. Release to dismiss. Windows keyboard monitoring is required.",
@@ -157,7 +169,7 @@ export const strings = {
   keyboard: "Keyboard",
   navigate: "Move between items",
   activate: "Open selected item",
-  dismiss: "Close menu / Stop active task",
+  dismiss: "Close menu",
   shortcutCapture: "Press your new shortcut",
   shortcutListening: "Hold the keys, then release them.",
   shortcutType: "Type instead",
@@ -203,6 +215,8 @@ export const strings = {
   noContext: "Choose an allowed application",
   tagline: "Your next move, close at hand.",
   settings: "Settings",
+  helpGuide: "Help & guide",
+  guideSubtitle: "A few simple steps to make jinav feel familiar.",
   close: "Close",
   ask: "Ask jinav",
   add: "Add apps in settings",

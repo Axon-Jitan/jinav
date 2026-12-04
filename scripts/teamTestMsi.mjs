@@ -1,16 +1,15 @@
-// Builds an explicitly private testing MSI; never uploads its extractable test credential.
+// Builds a launcher-only MSI without model provisioning or credentials.
 import { fileURLToPath } from "node:url";
 import { resolve, join } from "node:path";
-import { mkdir, readFile, writeFile, copyFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, copyFile, access } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import electron from "electron";
 import { prepareWix } from "./prepareWix.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url)),
   privateRoot = resolve(root, "out/private-team"),
   releaseRoot = resolve(root, "out/release"),
-  staging = join(privateRoot, "provisioning");
+  packageBase = privateRoot;
 process.chdir(root);
 const run = promisify(execFile);
 // Allow an isolated build while a tester has the previous package open.
@@ -23,44 +22,33 @@ if (!/^[a-zA-Z0-9-]+$/.test(packageFolder))
 const packageRoot = join(privateRoot, packageFolder);
 const wix = await prepareWix(root);
 const fromPackage = process.argv.includes("--from-package");
-await mkdir(staging, { recursive: true });
+await mkdir(packageBase, { recursive: true });
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.JINAV_API_KEY;
 try {
   if (!fromPackage) {
-    await run(
-      electron,
-      [join(root, "scripts/teamTestProvision.cjs"), staging],
-      {
-        env,
-        timeout: 60000,
-      },
-    );
-    await run(process.execPath, ["scripts/prepareDriver.mjs"], {
-      cwd: root,
-      env,
-      maxBuffer: 1024 * 1024,
-    });
     await run(process.execPath, ["scripts/build.mjs"], {
       cwd: root,
       env,
       maxBuffer: 1024 * 1024,
     });
   } else {
-    const metadata = JSON.parse(
-      await readFile(
-        join(packageRoot, "jinav-win32-x64/resources/managed-model.json"),
-        "utf8",
-      ),
-    );
-    if (metadata.credentialSource !== "bundled-test")
-      throw Error("Expected an existing private team-test package");
-    await readFile(
-      join(packageRoot, "jinav-win32-x64/resources/team-test-credential.bin"),
-    );
+    for (const name of ["managed-model.json", "team-test-credential.bin"]) {
+      let exists = true;
+      try {
+        await access(join(packageRoot, "jinav-win32-x64/resources", name));
+      } catch (error) {
+        if (error.code === "ENOENT") exists = false;
+        else throw error;
+      }
+      if (exists)
+        throw Error(
+          "Launcher-only packages must not contain model provisioning or credentials.",
+        );
+    }
   }
-  process.env.JINAV_TEAM_TEST_DIR = staging;
+  delete process.env.JINAV_TEAM_TEST_DIR;
   process.env.JINAV_BUILD_MSI = "1";
   process.env.PATH = wix + ";" + process.env.PATH;
   const { api } = await import("@electron-forge/core");
@@ -98,9 +86,8 @@ try {
       .update(await readFile(target))
       .digest("hex") + "\n",
   );
-  process.stdout.write(`Private test MSI built: ${target}\n`);
+  process.stdout.write(`Launcher MSI built: ${target}\n`);
 } finally {
-  await rm(join(staging, "team-test-credential.bin"), { force: true });
   delete process.env.JINAV_TEAM_TEST_DIR;
   delete process.env.JINAV_BUILD_MSI;
 }

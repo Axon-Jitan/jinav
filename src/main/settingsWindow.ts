@@ -12,6 +12,7 @@ export class SettingsWindow {
       height: Math.min(760, area.height),
       show: false,
       frame: false,
+      movable: true,
       backgroundColor: "#ffffff",
       title: "jinav — Settings",
       icon: iconPath,

@@ -4,7 +4,7 @@ import { appIconPath } from "./appIconPath";
 export function trayIcon(
   open: () => void,
   settings: () => void,
-  stop: () => void,
+  stop: (() => void) | undefined,
   quit: () => void,
   imagePath?: string,
 ) {
@@ -19,7 +19,7 @@ export function trayIcon(
     Menu.buildFromTemplate([
       { label: "Open jinav", click: open },
       { label: "Settings", click: settings },
-      { label: "Stop current task", click: stop },
+      ...(stop ? [{ label: "Stop current task", click: stop }] : []),
       { type: "separator" },
       { label: "Quit", click: quit },
     ]),

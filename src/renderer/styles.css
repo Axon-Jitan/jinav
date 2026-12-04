@@ -164,17 +164,24 @@ p {
   text-align: center;
   font-size: 12px;
   line-height: 18px;
-  font-weight: 600;
+  font-weight: 500;
   color: #202020;
   background: transparent;
   border: 0;
   border-radius: 0;
-  text-shadow: 0 0 2px #fff, 0 1px 3px #fff;
+  text-shadow: 0 1px 2px #fffd;
+  letter-spacing: 0.01em;
 }
 @media (forced-colors: active) {
-  .wheel-label { color: CanvasText; background: Canvas; text-shadow: none; }
+  .wheel-label {
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
+  }
 }
-.dynamic-apps { margin-top: 24px; }
+.dynamic-apps {
+  margin-top: 24px;
+}
 .slot {
   position: absolute;
   width: 44px;
@@ -292,18 +299,53 @@ p {
 .settings-layout {
   display: grid;
   grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
   height: 100%;
   background: white;
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
 }
+.shell:has(.settings-layout) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.shell > .settings-layout {
+  flex: 1;
+  min-height: 0;
+}
+.settings-window-titlebar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 16px;
+  background: #f7f7f5;
+  color: #6b6b6b;
+  font-size: 12px;
+  user-select: none;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.settings-window-titlebar .window-controls {
+  margin: 0;
+  height: 100%;
+}
+.settings-window-titlebar .window-controls button {
+  height: 100%;
+  width: 46px;
+  border-radius: 0;
+}
 .settings-sidebar {
   background: #f7f7f5;
   padding: 25px 20px;
   display: flex;
   flex-direction: column;
-  -webkit-app-region: drag;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  user-select: none;
+  min-height: 0;
 }
 .brand {
   display: flex;
@@ -322,6 +364,7 @@ p {
   flex-direction: column;
   gap: 5px;
   -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 .settings-sidebar nav button {
   height: 38px;
@@ -345,6 +388,7 @@ p {
   overflow: auto;
   padding: 36px 40px 28px;
   min-width: 0;
+  min-height: 0;
 }
 .settings-title {
   display: flex;
@@ -352,7 +396,9 @@ p {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 20px;
-  -webkit-app-region: drag;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  user-select: none;
 }
 .settings-title .hint {
   font-size: 13px;
@@ -1056,9 +1102,32 @@ dialog::backdrop {
   color: #785231;
   font-size: 11px;
 }
-.reduced-motion * {
+.reduced-motion *,
+:root[data-motion="reduce"] * {
   animation: none !important;
   transition: none !important;
+}
+button,
+select,
+.slot,
+.wheel-page {
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+@keyframes jinav-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.menu-shell .radial,
+.prompt-panel,
+.progress-panel {
+  animation: jinav-reveal 90ms ease-out;
 }
 @media (max-width: 900px) {
   .settings-content {
@@ -1318,6 +1387,11 @@ dialog::backdrop {
   gap: 0;
   margin: -12px -24px 0 12px;
   -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.window-controls button {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 .window-controls button {
   display: grid;

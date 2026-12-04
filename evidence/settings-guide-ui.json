@@ -1,0 +1,94 @@
+{
+  "environment": "Headless Chromium; production renderer + host validation + real disposable ConfigStore; OS/model boundaries simulated",
+  "browserVersion": "158.0.8127.89",
+  "host": {
+    "platform": "win32",
+    "architecture": "x64",
+    "release": "10.0.26200"
+  },
+  "nativeBoundaries": "Simulated. This command does not verify native desktop or real model end-to-end behaviour.",
+  "reports": [
+    {
+      "name": "First visit, welcome completion and real settings reload",
+      "result": "passed",
+      "durationMs": 1342
+    },
+    {
+      "name": "Every guide topic, quick-start link and keyboard disclosure",
+      "result": "passed",
+      "durationMs": 1233
+    },
+    {
+      "name": "Activation modes, startup toggles and shortcut record/type/cancel/conflict",
+      "result": "passed",
+      "durationMs": 1894
+    },
+    {
+      "name": "App picker search, clear, select-all, utilities, chips, browse, save and cancel",
+      "result": "passed",
+      "durationMs": 1267
+    },
+    {
+      "name": "App ordering, removal, source modes, pins, recent limits and history confirmation",
+      "result": "passed",
+      "durationMs": 1908
+    },
+    {
+      "name": "Every appearance choice, angle/radius changes, reset and persisted theme",
+      "result": "passed",
+      "durationMs": 3121
+    },
+    {
+      "name": "Assistant permissions, all-app approval, limits, history and status actions",
+      "result": "passed",
+      "durationMs": 2166
+    },
+    {
+      "name": "Failure feedback, retained settings and retry",
+      "result": "passed",
+      "durationMs": 624
+    },
+    {
+      "name": "Window control routing, preview isolation and explicit menu launch",
+      "result": "passed",
+      "durationMs": 764
+    },
+    {
+      "name": "Simulated Ask task: context, verification chooser, Run, pause/resume, Stop and approvals",
+      "result": "passed",
+      "durationMs": 988
+    },
+    {
+      "name": "Responsive guide/settings layouts, dark mode and high contrast",
+      "result": "passed",
+      "durationMs": 1196
+    },
+    {
+      "name": "Keyboard shortcut recording and invalid candidate",
+      "result": "passed",
+      "durationMs": 462
+    },
+    {
+      "name": "Extra app pages, app-action dismissal, pin picker and unpin",
+      "result": "passed",
+      "durationMs": 921
+    },
+    {
+      "name": "Invalid task limits recover and unconfigured task cannot dispatch",
+      "result": "passed",
+      "durationMs": 447
+    }
+  ],
+  "pageErrors": [],
+  "passed": 14,
+  "total": 14,
+  "recordedAtUTC": "2026-12-04T10:10:15.934Z",
+  "packagedCompiledFilesVerified": 19,
+  "packagedAsarSHA256": "38b1be3d80cd8e53a49aa04879748ed6caab6ea54b0841e74946be963d56f354",
+  "msiSHA256": "fceac60091e963bd19e89636e09a5c7d3e120a56274cb9be32e387ba5b8747ae",
+  "releaseZip": "out/release/jinav-0.0.2.zip",
+  "releaseContentsVerified": [
+    "jinav-0.0.2.msi",
+    "jinav-0.0.2.msi.sha256"
+  ]
+}

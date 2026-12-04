@@ -27,9 +27,12 @@ export function wheelSource(
       )
       .map((e) => e.id);
     return Promise.all(
-      appRanking(store.config, entries, usage.entries, running).map((e) =>
-        catalogue.icon(e),
-      ),
+      appRanking(
+        { ...store.config, apps: catalogue.normalizeApps(store.config.apps) },
+        entries,
+        catalogue.normalizeUsage(usage.entries),
+        running,
+      ).map((e) => catalogue.icon(e)),
     );
   };
 }

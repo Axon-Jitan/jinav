@@ -14,7 +14,7 @@ export const appSchema = z.object({
 });
 export type AppEntry = z.infer<typeof appSchema>;
 export const configSchema = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   apps: z
     .array(appSchema)
     .refine(
@@ -24,12 +24,15 @@ export const configSchema = z.object({
   appSource: z
     .enum(["selected", "recent", "frequent", "running", "pinned-recent"])
     .default("selected"),
-  showAsk: z.boolean().default(true),
+  recentWheelSize: z.number().int().min(1).max(24).default(6),
+  showAsk: z.boolean().default(false),
   activationStyle: z.enum(["toggle", "open", "hold"]).default("hold"),
   iconSize: z.enum(["small", "medium", "large"]).default("medium"),
   menuBackground: z.enum(["none", "soft", "solid"]).default("none"),
   appNames: z.enum(["hover", "hidden", "always"]).default("hover"),
   labelPosition: z.enum(["auto", "top", "bottom"]).default("auto"),
+  labelDirection: z.enum(["radial", "horizontal", "custom"]).default("radial"),
+  labelAngle: z.number().int().min(-90).max(90).default(0),
   theme: z.enum(["light", "dark", "system"]).default("light"),
   menuRadius: z
     .number()
@@ -39,6 +42,7 @@ export const configSchema = z.object({
     .default(DEFAULT_WHEEL_RADIUS),
   startQuietly: z.boolean().default(true),
   readyNotified: z.boolean().default(false),
+  guideSeen: z.boolean().default(false),
   allowedApps: z
     .array(appSchema)
     .refine(
@@ -74,19 +78,23 @@ export const configSchema = z.object({
 });
 export type Config = z.infer<typeof configSchema>;
 export const defaultConfig: Config = {
-  version: 2,
+  version: 3,
   apps: [],
   appSource: "selected",
-  showAsk: true,
+  recentWheelSize: 6,
+  showAsk: false,
   activationStyle: "hold",
   iconSize: "medium",
   menuBackground: "none",
   appNames: "hover",
   labelPosition: "auto",
+  labelDirection: "radial",
+  labelAngle: 0,
   theme: "light",
   menuRadius: DEFAULT_WHEEL_RADIUS,
   startQuietly: true,
   readyNotified: false,
+  guideSeen: false,
   allowedApps: [],
   appAccess: "selected",
   pauseOnUserInput: true,

@@ -78,7 +78,7 @@
   color: #eeeeec;
 }
 [data-theme="dark"]
-  :is(.settings-sidebar, .preview-card, .picker-search, kbd, .ranking-note) {
+  :is(.settings-sidebar, .settings-window-titlebar, .preview-card, .picker-search, kbd, .ranking-note) {
   background: #292929;
   color: #b5b5b1;
 }
@@ -139,10 +139,20 @@
   color: #ffe7d5;
   border-color: #75533b;
 }
-/* Native captions keep a light surface in both palettes. */
+/* Hover captions follow the selected palette as well as persistent labels. */
 [data-theme="dark"] .native-tooltip {
-  color: #202124;
+  color: #eeeeec;
+  background: #292929;
+  border-color: #484846;
 }
+[data-theme="dark"] .native-tooltip[data-side="right"]::before { border-right-color: #484846; }
+[data-theme="dark"] .native-tooltip[data-side="right"]::after { border-right-color: #292929; }
+[data-theme="dark"] .native-tooltip[data-side="left"]::before { border-left-color: #484846; }
+[data-theme="dark"] .native-tooltip[data-side="left"]::after { border-left-color: #292929; }
+[data-theme="dark"] .native-tooltip[data-side="top"]::before { border-top-color: #484846; }
+[data-theme="dark"] .native-tooltip[data-side="top"]::after { border-top-color: #292929; }
+[data-theme="dark"] .native-tooltip[data-side="bottom"]::before { border-bottom-color: #484846; }
+[data-theme="dark"] .native-tooltip[data-side="bottom"]::after { border-bottom-color: #292929; }
 [data-theme="dark"] .primary {
   background: #eeeeec;
   color: #202020;
@@ -167,6 +177,10 @@
 }
 [data-theme="dark"] .radial.background-solid {
   background: #363636;
+}
+[data-theme="dark"] .wheel-label {
+  color: #eeeeec;
+  text-shadow: 0 0 2px #111, 0 1px 3px #111;
 }
 [data-theme="dark"] select::picker(select) {
   background: #292929;
@@ -197,5 +211,10 @@
   .radial.background-soft,
   .radial.background-solid {
     background: Canvas;
+  }
+  [data-theme] .wheel-label {
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
   }
 }

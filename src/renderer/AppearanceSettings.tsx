@@ -1,8 +1,16 @@
 // Renders persisted visual preferences; does not perform native window operations.
-import type { SettingsState } from "./useSettings";
 import { SettingRow } from "./SettingRow";
 import { strings as s } from "./strings";
-export function AppearanceSettings({ state }: { state: SettingsState }) {
+import { LabelControls, type LabelControlProps } from "./LabelControls";
+export function AppearanceSettings(props: LabelControlProps) {
+  const { state } = props;
+  const hints = {
+    iconSize: "Change how large app icons appear on the wheel.",
+    menuBackground:
+      "Choose a subtle circle behind your icons, or leave it clear.",
+    appNames: "Show names on hover, keep them visible, or hide them.",
+    theme: "Choose a light or dark look, or follow your computer.",
+  };
   const fields = [
     [
       "iconSize",
@@ -52,35 +60,28 @@ export function AppearanceSettings({ state }: { state: SettingsState }) {
   ] as const;
   return (
     <>
-      {fields.map(([key, label, options]) => (
-        <SettingRow
-          key={key}
-          title={label}
-          hint={
-            key === "labelPosition" && state.config.appNames === "always"
-              ? "Always-visible labels follow each icon outward. Placement below applies to hover labels."
-              : undefined
-          }
-        >
-          <select
-            aria-label={label}
-            value={state.config[key]}
-            disabled={
-              state.busy ||
-              (key === "labelPosition" && state.config.appNames === "always")
-            }
-            onChange={(event) =>
-              void state.update({ [key]: event.target.value })
-            }
-          >
-            {options.map(([value, text]) => (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            ))}
-          </select>
-        </SettingRow>
-      ))}
+      {fields.map(([key, label, options]) =>
+        key === "labelPosition" ? (
+          <LabelControls key={key} {...props} />
+        ) : (
+          <SettingRow key={key} title={label} hint={hints[key]}>
+            <select
+              aria-label={label}
+              value={state.config[key]}
+              disabled={state.busy}
+              onChange={(event) =>
+                void state.update({ [key]: event.target.value })
+              }
+            >
+              {options.map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          </SettingRow>
+        ),
+      )}
     </>
   );
 }

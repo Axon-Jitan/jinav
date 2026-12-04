@@ -4,10 +4,14 @@ import { join } from "node:path";
 import { tooltipBounds } from "../shared/tooltipBounds";
 import type { Bounds } from "../shared/menuBounds";
 import { labelSurface, type WheelLabel } from "../shared/wheelLabels";
-import type { TooltipContent } from "../shared/bridge";
+import type { TooltipContent, AppearancePreferences } from "../shared/bridge";
 export class WheelTooltip {
   readonly window: BrowserWindow;
   private revision = 0;
+  resolveAppearance: () => AppearancePreferences = () => ({
+    theme: "light",
+    reducedMotion: false,
+  });
   hide() {
     this.revision++;
     this.window.hide();
@@ -17,7 +21,10 @@ export class WheelTooltip {
     const display = () => {
       if (revision !== this.revision) return;
       this.window.setBounds(bounds);
-      this.window.webContents.send("jinav:tooltipText", content);
+      this.window.webContents.send("jinav:tooltipText", {
+        ...content,
+        appearance: this.resolveAppearance(),
+      });
       this.window.showInactive();
     };
     if (this.window.webContents.isLoading())

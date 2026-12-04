@@ -7,7 +7,7 @@ import gear from "./assets/settings.svg";
 import { BrandLogo } from "./BrandLogo";
 import { wheelPages } from "../shared/wheelPages";
 import { PreviewLabel } from "./PreviewLabel";
-import { wheelLabels } from "../shared/wheelLabels";
+import { wheelLabels, wheelLabelBox } from "../shared/wheelLabels";
 import { WheelLabels } from "./WheelLabels";
 export function RadialMenu({
   config,
@@ -34,31 +34,7 @@ export function RadialMenu({
     setPage((paging.page + direction + paging.count) % paging.count);
     if (!preview) root.current?.focus();
   };
-  const geometry = wheelLayout(paging.apps, config.showAsk, radius);
-  const [previewScale, setPreviewScale] = useState(1);
-  const tooltipId = config.appNames === "hover" ? active : undefined;
-  useEffect(() => {
-    if (!preview || config.appNames !== "always") return;
-    const card = root.current?.parentElement;
-    if (!card) return;
-    const measure = () =>
-      setPreviewScale(
-        Math.min(
-          1,
-          Math.max(0.25, (card.clientWidth - 48) / (geometry.size + 296)),
-        ),
-      );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [preview, config.appNames, geometry.size]);
-  useEffect(() => {
-    if (!preview) void window.jinav.tooltip(tooltipId ?? null, paging.page);
-  }, [tooltipId, preview, config.appNames, paging.page]);
-  useEffect(() => {
-    if (!preview) root.current?.focus();
-  }, [preview]);
+  const geometry = wheelLayout(paging.apps, false, radius);
   const entries = geometry.entries.map((entry) => ({
     ...entry,
     name:
@@ -74,6 +50,54 @@ export function RadialMenu({
           ? gear
           : undefined,
   }));
+  const captions =
+    preview && config.appNames === "always"
+      ? wheelLabels(entries, geometry.size, config)
+      : [];
+  const captionBoxes = captions.map(wheelLabelBox);
+  const previewWidth = Math.max(
+    geometry.size,
+    ...captionBoxes.map(
+      (box) =>
+        2 *
+        Math.max(
+          geometry.size / 2 - box.x,
+          box.x + box.width - geometry.size / 2,
+        ),
+    ),
+  );
+  const previewHeight = Math.max(
+    geometry.size,
+    ...captionBoxes.map(
+      (box) =>
+        2 *
+        Math.max(
+          geometry.size / 2 - box.y,
+          box.y + box.height - geometry.size / 2,
+        ),
+    ),
+  );
+  const [previewScale, setPreviewScale] = useState(1);
+  const tooltipId = config.appNames === "hover" ? active : undefined;
+  useEffect(() => {
+    if (!preview || config.appNames !== "always") return;
+    const card = root.current?.parentElement;
+    if (!card) return;
+    const measure = () =>
+      setPreviewScale(
+        Math.min(1, Math.max(0.25, (card.clientWidth - 48) / previewWidth)),
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [preview, config.appNames, previewWidth]);
+  useEffect(() => {
+    if (!preview) void window.jinav.tooltip(tooltipId ?? null, paging.page);
+  }, [tooltipId, preview, config.appNames, paging.page]);
+  useEffect(() => {
+    if (!preview) root.current?.focus();
+  }, [preview]);
   const navigate = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.repeat) {
       event.preventDefault();
@@ -133,11 +157,11 @@ export function RadialMenu({
               transform: `scale(${previewScale})`,
               marginTop: Math.max(
                 16,
-                ((geometry.size + 296) * previewScale - geometry.size) / 2 + 16,
+                (previewHeight * previewScale - geometry.size) / 2 + 16,
               ),
               marginBottom: Math.max(
                 16,
-                ((geometry.size + 296) * previewScale - geometry.size) / 2 + 16,
+                (previewHeight * previewScale - geometry.size) / 2 + 16,
               ),
             }
           : {}),
@@ -215,7 +239,7 @@ export function RadialMenu({
             ) : null;
           })}
       {preview && config.appNames === "always" && (
-        <WheelLabels labels={wheelLabels(entries, geometry.size)} />
+        <WheelLabels labels={captions} />
       )}
       {paging.count > 1 && (
         <button

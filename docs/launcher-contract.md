@@ -1,6 +1,6 @@
 # Approved launcher implementation contract
 
-The design reference is Figma file `LWGhVrGwED8SNHOjFJsgM0`: wheel `21:290`, Settings `39:873`, `39:1164`, `39:1281`, `39:1433`, prompt `40:1085`, picker `40:1190`, source selector `56:1356`. Layer geometry, Manrope and colours were inspected through the Figma connector. The Settings vector comes from `50:1290`. Sample Office/SAP app artwork was not turned into installed shortcuts. The subsequent user request for adjustable spacing supersedes the reference's fixed diameter: targets are now 44-pixel circles with a bounded 58–110-DIP radius and the original 60-DIP default preserved. The closest bound follows eight-target separation, not arbitrary shrinking.
+The design reference is Figma file `LWGhVrGwED8SNHOjFJsgM0`: wheel `21:290`, Settings `39:873`, `39:1164`, `39:1281`, `39:1433`, prompt `40:1085`, picker `40:1190`, source selector `56:1356`. Layer geometry, Manrope and colours were inspected through the Figma connector. The Settings vector comes from `50:1290`. Sample Office/SAP app artwork was not turned into installed shortcuts. The subsequent user request for adjustable spacing supersedes the reference's fixed diameter: targets are now 44-pixel circles with a bounded 58–110-DIP radius and a comfortable 80-DIP default. The closest bound follows eight-target separation, not arbitrary shrinking.
 
 ## Module boundaries
 
@@ -23,7 +23,7 @@ The launcher imports no model/task engine. Main composition attaches the optiona
 
 ## Persistence
 
-`settings.json` has `version: 2`. Existing fields remain, including `apps`, `shortcut`, `launchOnLogin`, `reducedMotion`, provider fields and task limits. Added fields:
+`settings.json` has `version: 3`. Existing fields remain, including `apps`, `shortcut`, `launchOnLogin`, `reducedMotion`, provider fields and task limits. Added fields:
 
 | Field | Default / meaning |
 | --- | --- |
@@ -38,7 +38,7 @@ The launcher imports no model/task engine. Main composition attaches the optiona
 
 Ordinary app entries retain stable `id`, display `name`, supported native `path`, and optional cached icon. Arrays reject duplicate IDs. Existing version-1 shortcuts are preserved; new Windows profiles default to Ctrl+Alt+Shift (release all three to activate), while other platforms use Ctrl+Alt+Space. `settings.previous.json` is the previous valid commit; malformed primary files are renamed before recovery. The backup may be one ordinary change behind the malformed primary. Secrets remain in OS-encrypted `credential.bin`, with session-only fallback when protected storage is unavailable.
 
-`app-usage.json` stores IDs, launch timestamps and activation recency, never titles or content. Frequency uses timestamps in the last 30 days; recent keeps the latest known launch even when older. Recent/Frequent fill from the saved manual list; running never does. Clearing ranking does not touch task outcomes or settings. `task-history.json` is opt-in terminal outcome metadata (up to 100 runs), not a transcript. Clear task history deletes it separately.
+`app-usage.json` stores IDs, launch timestamps and activation recency, never titles or content. Frequency uses timestamps in the last 30 days. Recent ranks the latest recorded opening or activation, including apps whose process was already running. Recently used mode shows only recorded use, capped by recentWheelSize (default 6; validated 1-24). Pinned + recently used keeps every worker-chosen pin in saved order and fills remaining places within that size with the most recently used unpinned apps. Older unpinned entries are evicted from the wheel automatically; history is retained separately. If pins exceed the chosen size, they all remain and no automatic entries are added. Selected/pinned app counts remain unrestricted. Frequently used retains its manual fallback; currently open never adds closed selections. Clearing ranking does not touch task outcomes or settings. `task-history.json` is opt-in terminal outcome metadata (up to 100 runs), not a transcript. Clear task history deletes it separately.
 
 ## Behaviour and deliberate limits
 
